@@ -7,7 +7,7 @@ import { helpFileName, openHelpFile } from '../panes'
 import { pluginEnv } from '../setup'
 import { applyUiLanguage } from '../state'
 
-/** Rysuje panel pomocy z treścią README. */
+// Rysuje panel pomocy z treścią README.
 export async function renderHelpPane($: EngineInterface, ui: ElementTable) {
   const { Box, Button, Markdown, Text } = ui
   await applyUiLanguage($)

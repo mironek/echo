@@ -14,7 +14,7 @@ let lastStatusJson = ''
 let isReadingNow = false
 let isStartingServer = false
 
-/** Wysyła jedno zapytanie do serwera mowy; zwraca odpowiedź JSON albo null, gdy serwer nie działa. */
+// Wysyła jedno zapytanie do serwera mowy; zwraca odpowiedź JSON albo null, gdy serwer nie działa.
 export async function callServer($: EngineInterface, route: string, body?: unknown): Promise<unknown> {
   try {
     const init =
@@ -31,7 +31,7 @@ export async function callServer($: EngineInterface, route: string, body?: unkno
   }
 }
 
-/** Zapisuje świeży stan serwera; pasek przerysowuje się tylko, gdy coś się zmieniło. */
+// Zapisuje świeży stan serwera; pasek przerysowuje się tylko, gdy coś się zmieniło.
 export async function storeStatus($: EngineInterface, raw: unknown): Promise<EchoStatus | null> {
   const next: EchoStatus | null = raw === null ? null : { ...(raw as EchoStatus), isOnline: true }
   const json = JSON.stringify(next)
@@ -53,15 +53,13 @@ export async function storeStatus($: EngineInterface, raw: unknown): Promise<Ech
   return next
 }
 
-/** Czy głosy są gotowe: serwer działa, jest co najmniej jeden głos i nic się już nie pobiera. */
+// Czy głosy są gotowe: serwer działa, jest co najmniej jeden głos i nic się już nie pobiera.
 export function isVoiceSetupDone(s: EchoStatus | null): boolean {
   return s !== null && s.voices.length > 0 && !s.downloading && s.queued.length === 0
 }
 
-/**
- * Pierwsza instalacja (Echo jeszcze nie uruchomione): powiadomienia o pobieraniu głosów i o gotowości.
- * Po „Uruchom Echo” już się nie pokazują.
- */
+// Pierwsza instalacja (Echo jeszcze nie uruchomione): powiadomienia o pobieraniu głosów i o gotowości.
+// Po „Uruchom Echo” już się nie pokazują.
 async function notifySetupProgress($: EngineInterface, previous: EchoStatus | null, next: EchoStatus | null): Promise<void> {
   if (next === null || (await readIsActivated($))) return
   await applyUiLanguage($)
@@ -69,14 +67,14 @@ async function notifySetupProgress($: EngineInterface, previous: EchoStatus | nu
   if (isVoiceSetupDone(next) && !isVoiceSetupDone(previous)) $.ui.toast(t('onboarding.toastReady'))
 }
 
-/** „Uruchom Echo”: włącza czytanie (od następnej odpowiedzi Claude'a) i daje znać. */
+// „Uruchom Echo”: włącza czytanie (od następnej odpowiedzi Claude'a) i daje znać.
 export async function startEcho($: EngineInterface): Promise<void> {
   await writeActivated($)
   await applyUiLanguage($)
   $.ui.toast(t('onboarding.toastStarted'))
 }
 
-/** Czy według ostatniego stanu coś jest czytane (wtedy stan odświeża się częściej). */
+// Czy według ostatniego stanu coś jest czytane (wtedy stan odświeża się częściej).
 export function isReading(): boolean {
   return isReadingNow
 }
@@ -84,10 +82,8 @@ export function isReading(): boolean {
 // Zdarzenia odpowiedzi (wiadomość, użycie narzędzia, koniec) idą do serwera po kolei, w kolejności powstania.
 let turnQueue: Promise<unknown> = Promise.resolve()
 
-/**
- * Wysyła zdarzenie odpowiedzi w kolejce: następne czeka, aż poprzednie dotrze do serwera (żeby np. znacznik
- * narzędzia nie wyprzedził wiadomości przed nim). Zwraca obietnicę tego jednego zapytania.
- */
+// Wysyła zdarzenie odpowiedzi w kolejce: następne czeka, aż poprzednie dotrze do serwera (żeby np. znacznik
+// narzędzia nie wyprzedził wiadomości przed nim). Zwraca obietnicę tego jednego zapytania.
 export function sendInOrder($: EngineInterface, route: string, body: unknown): Promise<void> {
   const task = turnQueue.then(async () => {
     const raw = await callServer($, route, body)
@@ -98,29 +94,29 @@ export function sendInOrder($: EngineInterface, route: string, body: unknown): P
   return task
 }
 
-/** Wysyła polecenie sterujące i zapisuje stan, który zwrócił serwer. */
+// Wysyła polecenie sterujące i zapisuje stan, który zwrócił serwer.
 export async function control($: EngineInterface, route: string, body: unknown = {}): Promise<void> {
   await storeStatus($, await callServer($, route, body))
 }
 
-/** Zapisuje zdarzenie moda w logu czytania serwera (reading.log); błąd zapisu nie przeszkadza. */
+// Zapisuje zdarzenie moda w logu czytania serwera (reading.log); błąd zapisu nie przeszkadza.
 export async function logEvent($: EngineInterface, event: string, detail = ''): Promise<void> {
   await callServer($, '/log', { event, detail })
 }
 
-/** Wczytuje na nowo katalog języków i głosów do panelu. */
+// Wczytuje na nowo katalog języków i głosów do panelu.
 export async function refreshCatalog($: EngineInterface): Promise<void> {
   const groups = await callServer($, '/catalog')
   if (Array.isArray(groups)) await writeCatalog($, groups as EchoCatalogGroup[])
 }
 
-/** Instaluje albo usuwa głosy, potem odświeża katalog. */
+// Instaluje albo usuwa głosy, potem odświeża katalog.
 export async function changeVoices($: EngineInterface, route: '/install' | '/uninstall', body: unknown): Promise<void> {
   await control($, route, body)
   await refreshCatalog($)
 }
 
-/** Porównuje ścieżki niezależnie od ukośników i (na Windows) wielkości liter. */
+// Porównuje ścieżki niezależnie od ukośników i (na Windows) wielkości liter.
 function samePath(a: string, b: string, isWindows: boolean): boolean {
   const normalize = (path: string) => {
     const slashed = path.replace(/\\/g, '/').replace(/\/+$/, '')
@@ -129,7 +125,7 @@ function samePath(a: string, b: string, isWindows: boolean): boolean {
   return normalize(a) === normalize(b)
 }
 
-/** Czy działający serwer pochodzi z tej wtyczki i tej wersji (inaczej trzeba go wymienić). */
+// Czy działający serwer pochodzi z tej wtyczki i tej wersji (inaczej trzeba go wymienić).
 function isOwnServer(raw: unknown, env: PluginEnv): boolean {
   const s = raw as Partial<EchoStatus>
   return (
@@ -140,10 +136,8 @@ function isOwnServer(raw: unknown, env: PluginEnv): boolean {
   )
 }
 
-/**
- * Zatrzymuje każdy serwer na porcie Echo, także starszej wersji, która nie rozumie parametru ?session
- * (odpowiada na nie 404, więc callServer widzi go jako „brak serwera”). Zapytanie bez parametrów.
- */
+// Zatrzymuje każdy serwer na porcie Echo, także starszej wersji, która nie rozumie parametru ?session
+// (odpowiada na nie 404, więc callServer widzi go jako „brak serwera”). Zapytanie bez parametrów.
 async function shutdownAnyServer($: EngineInterface): Promise<void> {
   try {
     await $.http.fetch(SERVER_URL + '/shutdown', {
@@ -156,7 +150,7 @@ async function shutdownAnyServer($: EngineInterface): Promise<void> {
   }
 }
 
-/** Czeka, aż serwer zacznie odpowiadać; true, gdy zdążył. */
+// Czeka, aż serwer zacznie odpowiadać; true, gdy zdążył.
 async function waitForServer($: EngineInterface): Promise<boolean> {
   const deadline = (await $.clock.now()) + SERVER_START_WAIT_MS
   while ((await $.clock.now()) < deadline) {
@@ -170,10 +164,8 @@ async function waitForServer($: EngineInterface): Promise<boolean> {
   return false
 }
 
-/**
- * Dba o to, żeby działał serwer mowy tej wtyczki: przy pierwszym razie instaluje Pythona z Piperem,
- * wymienia serwer innej wersji i uruchamia go w tle. Zwraca true, gdy serwer odpowiada.
- */
+// Dba o to, żeby działał serwer mowy tej wtyczki: przy pierwszym razie instaluje Pythona z Piperem,
+// wymienia serwer innej wersji i uruchamia go w tle. Zwraca true, gdy serwer odpowiada.
 export async function ensureServer($: EngineInterface): Promise<boolean> {
   const raw = await callServer($, '/status')
   if (isStartingServer) return raw !== null
@@ -198,14 +190,14 @@ export async function ensureServer($: EngineInterface): Promise<boolean> {
   }
 }
 
-/** Usuwa zapamiętane odpowiedzi wszystkich czatów i daje znać. */
+// Usuwa zapamiętane odpowiedzi wszystkich czatów i daje znać.
 export async function clearMemory($: EngineInterface): Promise<void> {
   await control($, '/history/clear')
   await applyUiLanguage($)
   $.ui.toast(t('toast.memoryCleared'))
 }
 
-/** Zatrzymuje serwer mowy i uruchamia go od nowa. */
+// Zatrzymuje serwer mowy i uruchamia go od nowa.
 export async function restartServer($: EngineInterface): Promise<boolean> {
   await callServer($, '/shutdown', {})
   await $.clock.sleep(SERVER_RESTART_PAUSE_MS)

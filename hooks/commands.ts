@@ -24,17 +24,17 @@ const ACTIONS: { id: string; route: string | null }[] = [
   { id: 'help', route: null },
 ]
 
-/** Słowo komendy dla działania w bieżącym języku. */
+// Słowo komendy dla działania w bieżącym języku.
 function wordOf(id: string): string {
   return t(`command.word.${id}` as MessageKey)
 }
 
-/** Lista słów do opisu komendy, np. „pauza | wznow | …”. */
+// Lista słów do opisu komendy, np. „pauza | wznow | …”.
 function wordList(separator: string): string {
   return ACTIONS.map(action => wordOf(action.id)).join(separator)
 }
 
-/** Rozpoznaje działanie po słowie: w języku interfejsu albo po angielsku. */
+// Rozpoznaje działanie po słowie: w języku interfejsu albo po angielsku.
 function actionOf(word: string): (typeof ACTIONS)[number] | undefined {
   return ACTIONS.find(action => {
     const key = `command.word.${action.id}` as MessageKey
@@ -42,13 +42,13 @@ function actionOf(word: string): (typeof ACTIONS)[number] | undefined {
   })
 }
 
-/** Rejestruje /echo z opisem w bieżącym języku interfejsu. */
+// Rejestruje /echo z opisem w bieżącym języku interfejsu.
 export async function registerEchoCommand($: EngineInterface): Promise<void> {
   await applyUiLanguage($)
   await $.command.register({ name: COMMAND_NAME, description: t('command.description', { words: wordList(' | ') }) })
 }
 
-/** Zmienia język interfejsu i odświeża opis komendy. */
+// Zmienia język interfejsu i odświeża opis komendy.
 export async function changeUiLanguage($: EngineInterface, code: string): Promise<void> {
   await writeUiLanguage($, code)
   try {
@@ -58,7 +58,7 @@ export async function changeUiLanguage($: EngineInterface, code: string): Promis
   }
 }
 
-/** Wykonuje /echo <słowo> i zwraca tekst odpowiedzi. */
+// Wykonuje /echo <słowo> i zwraca tekst odpowiedzi.
 export async function runEchoCommand($: EngineInterface, args: string): Promise<string> {
   await applyUiLanguage($)
   const word = args.trim().toLowerCase()

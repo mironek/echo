@@ -8,7 +8,7 @@ import { MIN_PYTHON_VERSION, PIP_INSTALL_TIMEOUT_MS, VENV_CREATE_TIMEOUT_MS } fr
 import { t } from './i18n'
 import { applyUiLanguage, writeSetup } from './state'
 
-/** Gdzie leży wtyczka i jej dane oraz na jakim systemie działa. */
+// Gdzie leży wtyczka i jej dane oraz na jakim systemie działa.
 export type PluginEnv = {
   root: string
   dataDir: string
@@ -22,7 +22,7 @@ export type PluginEnv = {
 
 let cachedEnv: PluginEnv | null = null
 
-/** Ustawia postęp instalacji widoczny na pasku: klucz tekstu (tłumaczony przy rysowaniu) i jego parametry. */
+// Ustawia postęp instalacji widoczny na pasku: klucz tekstu (tłumaczony przy rysowaniu) i jego parametry.
 export async function setSetup(
   $: EngineInterface,
   phase: EchoSetup['phase'],
@@ -32,12 +32,12 @@ export async function setSetup(
   await writeSetup($, { phase, message, params })
 }
 
-/** Zamienia ukośniki na '/', żeby ścieżki dało się sklejać jednakowo na każdym systemie. */
+// Zamienia ukośniki na '/', żeby ścieżki dało się sklejać jednakowo na każdym systemie.
 function slash(path: string): string {
   return path.replace(/\\/g, '/').replace(/\/+$/, '')
 }
 
-/** Zbiera ścieżki wtyczki (CLAUDE_PLUGIN_ROOT, CLAUDE_PLUGIN_DATA), wersję i system; wynik jest zapamiętywany. */
+// Zbiera ścieżki wtyczki (CLAUDE_PLUGIN_ROOT, CLAUDE_PLUGIN_DATA), wersję i system; wynik jest zapamiętywany.
 export async function pluginEnv($: EngineInterface): Promise<PluginEnv> {
   if (cachedEnv) return cachedEnv
   // Gdy Claude Code nie może założyć folderu danych, dane trafiają do .data w folderze wtyczki.
@@ -62,7 +62,7 @@ export async function pluginEnv($: EngineInterface): Promise<PluginEnv> {
   return cachedEnv
 }
 
-/** Ustawienia startowe nowej instalacji z startup.json w folderze wtyczki (klucze z „_” to komentarze). */
+// Ustawienia startowe nowej instalacji z startup.json w folderze wtyczki (klucze z „_” to komentarze).
 export async function readStartup($: EngineInterface): Promise<Record<string, unknown>> {
   try {
     const { root } = await pluginEnv($)
@@ -72,7 +72,7 @@ export async function readStartup($: EngineInterface): Promise<Record<string, un
   }
 }
 
-/** Uruchamia polecenie i zwraca jego wynik; null, gdy programu nie ma. */
+// Uruchamia polecenie i zwraca jego wynik; null, gdy programu nie ma.
 async function tryRun(
   $: EngineInterface,
   argv: string[],
@@ -86,7 +86,7 @@ async function tryRun(
   }
 }
 
-/** Szuka w systemie Pythona w wersji co najmniej MIN_PYTHON_VERSION; zwraca polecenie albo null. */
+// Szuka w systemie Pythona w wersji co najmniej MIN_PYTHON_VERSION; zwraca polecenie albo null.
 async function findSystemPython($: EngineInterface, env: PluginEnv): Promise<string[] | null> {
   const candidates = env.isWindows ? [['py', '-3'], ['python'], ['python3']] : [['python3'], ['python']]
   const [major, minor] = MIN_PYTHON_VERSION.split('.').map(Number)
@@ -98,16 +98,14 @@ async function findSystemPython($: EngineInterface, env: PluginEnv): Promise<str
   return null
 }
 
-/** Ostatnia niepusta linia tekstu (do krótkiego komunikatu o błędzie). */
+// Ostatnia niepusta linia tekstu (do krótkiego komunikatu o błędzie).
 function lastLine(text: string): string {
   return text.trim().split(/\r?\n/).pop() ?? ''
 }
 
-/**
- * Przygotowuje Pythona z Piperem w folderze danych wtyczki: tworzy venv i instaluje
- * server/requirements.txt, gdy to jeszcze nie zrobione (albo wymagania się zmieniły).
- * Zwraca true, gdy wszystko jest gotowe.
- */
+// Przygotowuje Pythona z Piperem w folderze danych wtyczki: tworzy venv i instaluje
+// server/requirements.txt, gdy to jeszcze nie zrobione (albo wymagania się zmieniły).
+// Zwraca true, gdy wszystko jest gotowe.
 export async function ensurePython($: EngineInterface, env: PluginEnv): Promise<boolean> {
   const requirements = await $.fs.read(`${env.root}/server/requirements.txt`)
   const markerPath = `${env.dataDir}/venv/echo-requirements.txt`
@@ -148,7 +146,7 @@ export async function ensurePython($: EngineInterface, env: PluginEnv): Promise<
   return true
 }
 
-/** Uruchamia serwer mowy w tle, odłączony od Claude Code (bez okna konsoli). */
+// Uruchamia serwer mowy w tle, odłączony od Claude Code (bez okna konsoli).
 export async function launchServer($: EngineInterface, env: PluginEnv): Promise<void> {
   await setSetup($, 'starting', 'setup.startingServer')
   const args = ['--data', env.dataDir, '--plugin-version', env.version]
@@ -168,7 +166,7 @@ export async function launchServer($: EngineInterface, env: PluginEnv): Promise<
   await tryRun($, ['sh', '-c', 'nohup "$0" "$@" >/dev/null 2>&1 &', env.serverPython, env.serverScript, ...args])
 }
 
-/** Otwiera plik w domyślnej aplikacji systemu. */
+// Otwiera plik w domyślnej aplikacji systemu.
 export async function openInSystem($: EngineInterface, path: string): Promise<void> {
   const env = await pluginEnv($)
   if (env.isWindows) {

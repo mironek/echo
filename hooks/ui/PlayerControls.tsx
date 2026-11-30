@@ -12,7 +12,7 @@ import { styles } from '../styles'
 
 type IconButtonProps = { id: string; icon: string; isEnabled: boolean; onPress: () => void }
 
-/** Przycisk z jedną ikoną (❮ ❯ ⏹): aktywny z tłem, nieaktywny bez tła i przygaszony. */
+// Przycisk z jedną ikoną (❮ ❯ ⏹): aktywny z tłem, nieaktywny bez tła i przygaszony.
 function IconButton(ui: ElementTable, { id, icon, isEnabled, onPress }: IconButtonProps) {
   const { Box, Button, Text } = ui
   return (
@@ -30,7 +30,7 @@ function IconButton(ui: ElementTable, { id, icon, isEnabled, onPress }: IconButt
   )
 }
 
-/** Przycisk ▶/⏸ z licznikiem sekcji; bez sekcji jest bez tła i przygaszony. */
+// Przycisk ▶/⏸ z licznikiem sekcji; bez sekcji jest bez tła i przygaszony.
 function PlayButton(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   const { Box, Button, Text } = ui
   const hasText = s.total > 0
@@ -56,7 +56,7 @@ function PlayButton(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   )
 }
 
-/** Rysuje przyciski odtwarzacza dla bieżącego stanu serwera. */
+// Rysuje przyciski odtwarzacza dla bieżącego stanu serwera.
 export function PlayerControls(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   const { Box, Select } = ui
   const hasText = s.total > 0

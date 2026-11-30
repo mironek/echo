@@ -76,7 +76,7 @@ export const register: Register = on => {
     const stream = next(e)
     let blockIndex = -1
     let blockText = ''
-    /** Wysyła zakończony blok myślenia: z treścią do czytania (po filtrze), zawsze do logu. */
+    // Wysyła zakończony blok myślenia: z treścią do czytania (po filtrze), zawsze do logu.
     const flushThinking = () => {
       if (blockIndex >= 0) {
         const flat = blockText.replace(/\s+/g, ' ').trim()
