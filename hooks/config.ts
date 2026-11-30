@@ -1,9 +1,9 @@
 // Ustawienia moda Echo: adresy, czasy, identyfikatory paneli, ikony, szerokości i nazwy głosów.
 
-/** Wersja API serwera, którą rozumie ten mod (ta sama co API_VERSION w server/echo_tts/__init__.py). */
+// Wersja API serwera, którą rozumie ten mod (ta sama co API_VERSION w server/echo_tts/__init__.py).
 export const API_VERSION = 3
 
-// ---------------------------------------------------------------- serwer ---
+// #region Serwer
 export const SERVER_URL = 'http://127.0.0.1:59125'
 export const POLL_INTERVAL_MS = 1000
 // W trakcie czytania stan jest odświeżany częściej, żeby wizualizacja nowej sekcji pojawiała się bez opóźnienia.
@@ -15,7 +15,9 @@ export const PIP_INSTALL_TIMEOUT_MS = 600000
 export const VENV_CREATE_TIMEOUT_MS = 120000
 export const MIN_PYTHON_VERSION = '3.9'
 
-// ---------------------------------------------------------------- panele ---
+// #endregion
+
+// #region Panele
 export const LANGUAGES_PANE_ID = 'echo-languages'
 export const HELP_PANE_ID = 'echo-help'
 export const SETTINGS_PANE_ID = 'echo-settings'
@@ -23,7 +25,9 @@ export const HELP_FILE_NAME = 'README.md'
 // README w języku interfejsu, gdy istnieje (kod języka → plik); pozostałe języki dostają README.md (po angielsku).
 export const HELP_FILES_BY_LANGUAGE: Record<string, string> = { pl: 'README.pl.md' }
 
-// ------------------------------------------------------------------ pasek ---
+// #endregion
+
+// #region Pasek
 export const PREV_ICON = '❮'
 export const NEXT_ICON = '❯'
 export const STOP_ICON = '⏹'
@@ -69,7 +73,9 @@ export const MAX_SPEAKERS_SHOWN = 30
 export const MEMORY_DAYS_OPTIONS = [0, 7, 30, 90]
 export const SPEED_OPTIONS = ['0.8', '0.9', '1.0', '1.1', '1.25', '1.5', '1.75', '2.0']
 
-// ----------------------------------------------------------------- głosy ---
+// #endregion
+
+// #region Głosy
 // Znane głosy: imię lektora i płeć (tłumaczona); pozostałe nazywa się imieniem z klucza, bez płci.
 export const VOICE_INFO: Record<string, { name: string; gender: 'female' | 'male' }> = {
   'pl_PL-gosia-medium': { name: 'Gosia', gender: 'female' },
@@ -96,7 +102,9 @@ export const VOICE_INFO: Record<string, { name: string; gender: 'female' | 'male
   'zh_CN-huayan-medium': { name: 'Huayan', gender: 'female' },
 }
 
-// ------------------------------------------------------ instrukcje dla Claude'a ---
+// #endregion
+
+// #region Instrukcje dla Claude'a
 // Sekcja dopisywana do instrukcji systemowych (prompt.compose): Echo czyta tylko widoczny tekst odpowiedzi,
 // więc wszystko, co jest do użytkownika, musi trafić do tekstu, a nie do bloku myślenia. Po angielsku, bo czyta to model.
 export const READ_ALOUD_PROMPT_SECTION = {
@@ -108,11 +116,15 @@ export const READ_ALOUD_PROMPT_SECTION = {
   scope: 'session',
 } as const
 
-// ------------------------------------------------------------- widoczne myślenie ---
+// #endregion
+
+// #region Widoczne myślenie
 // Najdłuższy blok widocznego myślenia, który Echo czyta; dłuższy to raczej robocze notatki niż wiadomość.
 export const MAX_SPOKEN_THINKING_CHARS = 1500
 
-// ------------------------------------------------------------------ wizualizacja ---
+// #endregion
+
+// #region Wizualizacja
 // Siła amplitudy każdego efektu: mnożnik głośności (1 = bez zmian, >1 wzmacnia - efekt częściej dochodzi
 // do pełnej wysokości, <1 łagodzi). Wynik jest obcinany do pełnej wysokości.
 export const VISUAL_GAIN = { wave: 1, bars: 1, dot: 1 }
@@ -141,3 +153,5 @@ export const VISUAL_COLORS = [
   { id: 'red', hex: '#ec1010' },
   { id: 'yellow', hex: '#e9c41f' },
 ]
+
+// #endregion

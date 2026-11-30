@@ -19,15 +19,13 @@ const VOICE_PREFIX = 'voice:'
 // Wartość listy „Dźwięki”, która wyłącza sygnały.
 const SOUNDS_OFF = 'off'
 
-/** Etykieta opcji z kropką ● przy domyślnym głosie (opcje list są zwykłym tekstem, więc kropka ma kolor tekstu). */
+// Etykieta opcji z kropką ● przy domyślnym głosie (opcje list są zwykłym tekstem, więc kropka ma kolor tekstu).
 function markDefault(label: string, isDefault: boolean): string {
   return isDefault ? `${DEFAULT_MARK} ${label}` : label
 }
 
-/**
- * Opcje listy „Głos”: Auto, potem każdy język (a przy kilku modelach osobno każdy model; lektorzy są na liście
- * „Lektor”). Kropka ● oznacza domyślny głos języka - ten, którego używa Auto.
- */
+// Opcje listy „Głos”: Auto, potem każdy język (a przy kilku modelach osobno każdy model; lektorzy są na liście
+// „Lektor”). Kropka ● oznacza domyślny głos języka - ten, którego używa Auto.
 function voiceOptions(s: EchoStatus): { value: string; label: string }[] {
   const options = [{ value: 'auto', label: t('settings.voiceAuto') }]
   for (const one of s.languages) {
@@ -44,13 +42,13 @@ function voiceOptions(s: EchoStatus): { value: string; label: string }[] {
   return options
 }
 
-/** Zapisuje głos dla jego języka i ustawia ten język na stałe. */
+// Zapisuje głos dla jego języka i ustawia ten język na stałe.
 function useVoice($: EngineInterface, voice: string): void {
   const code = voice.split('_')[0] ?? voice
   void control($, '/config', { language: code, voiceForLanguage: { [code]: voice } })
 }
 
-/** Zapisuje wybór z listy „Głos”: Auto albo model (z zapamiętanym albo pierwszym lektorem). */
+// Zapisuje wybór z listy „Głos”: Auto albo model (z zapamiętanym albo pierwszym lektorem).
 function pickVoice($: EngineInterface, s: EchoStatus, value: string): void {
   if (value === 'auto') {
     void control($, '/config', { language: 'auto' })
@@ -63,7 +61,7 @@ function pickVoice($: EngineInterface, s: EchoStatus, value: string): void {
   useVoice($, remembered && speakers.includes(remembered) ? remembered : (speakers[0] ?? model))
 }
 
-/** Wyłącza sygnały albo włącza wybrany zestaw i od razu odgrywa jego próbkę. */
+// Wyłącza sygnały albo włącza wybrany zestaw i od razu odgrywa jego próbkę.
 function pickSounds($: EngineInterface, value: string): void {
   if (value === SOUNDS_OFF) {
     void control($, '/config', { soundCues: false })
@@ -74,7 +72,7 @@ function pickSounds($: EngineInterface, value: string): void {
   )
 }
 
-/** Rysuje blok ustawień w ramce, elementy w kolumnie. */
+// Rysuje blok ustawień w ramce, elementy w kolumnie.
 export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   const { Box, Button, Select, Text } = ui
   const fixedVoice = s.language !== 'auto' ? currentVoiceOf(s, s.language) : undefined
@@ -157,7 +155,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
   )
 }
 
-/** Rysuje panel ustawień dla bieżącego stanu serwera. */
+// Rysuje panel ustawień dla bieżącego stanu serwera.
 export async function renderSettingsPane($: EngineInterface, ui: ElementTable) {
   const { Text } = ui
   await applyUiLanguage($)

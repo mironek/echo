@@ -9,13 +9,14 @@ export const en = {
   'mode.live': 'Live',
   'bar.start': 'Start',
   'bar.serverDown': 'speech server is not running',
+  'bar.waitingForData': 'waiting for data…',
   'onboarding.ready': 'Echo is ready',
   'onboarding.start': 'Start Echo',
   'onboarding.downloadingVoices': 'downloading voices…',
-  'onboarding.toastSetup': 'Echo: first-time setup - installing Piper (a few minutes)…',
-  'onboarding.toastVoices': 'Echo: downloading the basic voices…',
-  'onboarding.toastReady': 'Echo is ready - press „Start Echo” on the Echo bar. No bar? Send any message in the chat and it will appear',
-  'onboarding.toastStarted': 'Echo is on - Claude\'s replies will be read aloud',
+  'onboarding.toastSetup': 'First-time setup - installing Piper (a few minutes)…',
+  'onboarding.toastVoices': 'Downloading the basic voices…',
+  'onboarding.toastReady': 'Ready - press „Start Echo” on the Echo bar. No bar? Send any message in the chat and it will appear',
+  'onboarding.toastStarted': 'On - Claude\'s replies will be read aloud',
   // Stan (szary tekst po prawej)
   'state.installingVoice': 'installing {voice}…',
   'state.queued': ' (+{count})',
@@ -113,11 +114,11 @@ export const en = {
   'command.word.help': 'help',
 } as const
 
-/** Formy liczby mnogiej według kategorii Intl.PluralRules; `other` jest zawsze. */
+// Formy liczby mnogiej według kategorii Intl.PluralRules; `other` jest zawsze.
 export type PluralForms = { zero?: string; one?: string; two?: string; few?: string; many?: string; other: string }
 
-/** Komplet tekstów jednego języka: te same klucze co angielski. */
+// Komplet tekstów jednego języka: te same klucze co angielski.
 export type Messages = { [K in keyof typeof en]: (typeof en)[K] extends string ? string : PluralForms }
 
-/** Klucz tekstu. */
+// Klucz tekstu.
 export type MessageKey = keyof typeof en

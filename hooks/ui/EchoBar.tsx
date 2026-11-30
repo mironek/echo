@@ -14,7 +14,17 @@ import { visualSize, visualSvg } from '../visualizer'
 import type { VisualizerKind } from '../visualizer'
 import { PlayerControls } from './PlayerControls'
 
-/** Pasek bez serwera: postęp pierwszej instalacji albo przycisk „Uruchom”. */
+// Pasek na pierwsze chwile sesji, zanim Echo wczyta swój zapisany stan.
+function WaitingBar(ui: ElementTable) {
+  const { Box, Text } = ui
+  return (
+    <Box {...styles.row}>
+      <Text dimColor>Echo: {t('bar.waitingForData')}</Text>
+    </Box>
+  )
+}
+
+// Pasek bez serwera:postęp pierwszej instalacji albo przycisk „Uruchom”.
 function OfflineBar(ui: ElementTable, $: EngineInterface, progress: EchoSetup) {
   const { Box, Button, Text } = ui
   const isBusy = progress.phase === 'checking' || progress.phase === 'installing' || progress.phase === 'starting'
@@ -26,10 +36,8 @@ function OfflineBar(ui: ElementTable, $: EngineInterface, progress: EchoSetup) {
   )
 }
 
-/**
- * Pierwsza instalacja (Echo jeszcze nie uruchomione): postęp pobierania głosów, a gdy wszystko gotowe -
- * „Echo gotowe” i przycisk „Uruchom Echo”. Po kliknięciu pojawia się zwykły pasek.
- */
+// Pierwsza instalacja (Echo jeszcze nie uruchomione): postęp pobierania głosów, a gdy wszystko gotowe -
+// „Echo gotowe” i przycisk „Uruchom Echo”. Po kliknięciu pojawia się zwykły pasek.
 function OnboardingBar(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   const { Box, Button, Text } = ui
   if (!isVoiceSetupDone(s)) {
@@ -51,13 +59,13 @@ function OnboardingBar(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
 type ReadingMode = 'manual' | 'final' | 'live'
 const READING_MODES: ReadingMode[] = ['manual', 'final', 'live']
 
-/** Tryb czytania z ustawień serwera: Manual (nic samo), Auto (po zakończeniu pracy), Live (na bieżąco). */
+// Tryb czytania z ustawień serwera: Manual (nic samo), Auto (po zakończeniu pracy), Live (na bieżąco).
 function readingModeOf(s: EchoStatus): ReadingMode {
   if (!s.autoRead) return 'manual'
   return s.liveRead ? 'live' : 'final'
 }
 
-/** Lista trybu czytania w miejscu o stałej szerokości (najdłuższa nazwa), żeby pasek się nie przesuwał. */
+// Lista trybu czytania w miejscu o stałej szerokości (najdłuższa nazwa), żeby pasek się nie przesuwał.
 function ReadingModeSelect(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   const { Box, Select } = ui
   const options = READING_MODES.map(mode => ({ value: mode, label: t(`mode.${mode}`) }))
@@ -76,10 +84,8 @@ function ReadingModeSelect(ui: ElementTable, $: EngineInterface, s: EchoStatus) 
   )
 }
 
-/**
- * Stan po prawej stronie paska: w trakcie czytania animowana wizualizacja (SVG, gdy powierzchnia ją ma
- * i nie jest wyłączona w ⚙), inaczej tekst („gotowy”, „pauza”…). Obrazek ma klucz sekcji: nowa sekcja = nowy obrazek.
- */
+// Stan po prawej stronie paska: w trakcie czytania animowana wizualizacja (SVG, gdy powierzchnia ją ma
+// i nie jest wyłączona w ⚙), inaczej tekst („gotowy”, „pauza”…). Obrazek ma klucz sekcji: nowa sekcja = nowy obrazek.
 function StatusIndicator(ui: ElementTable, s: EchoStatus, now: number) {
   const { Text } = ui
   const kind = s.visualizer as VisualizerKind
@@ -103,17 +109,15 @@ function StatusIndicator(ui: ElementTable, s: EchoStatus, now: number) {
   )
 }
 
-/**
- * Szerokość (w znakach) miejsca na stan: przy włączonej wizualizacji - szerokość obrazka wybranego efektu
- * (z VISUAL_SIZE), co najmniej tyle, żeby zmieściły się krótkie teksty; przy wyłączonej - stała szerokość tekstu.
- */
+// Szerokość (w znakach) miejsca na stan: przy włączonej wizualizacji - szerokość obrazka wybranego efektu
+// (z VISUAL_SIZE), co najmniej tyle, żeby zmieściły się krótkie teksty; przy wyłączonej - stała szerokość tekstu.
 function statusWidth(s: EchoStatus): number {
   const kind = s.visualizer as VisualizerKind
   if (kind === 'off') return STATUS_WIDTH
   return Math.max(STATUS_MIN_WIDTH_WITH_VISUAL, Math.ceil(visualSize(kind).width / PX_PER_CELL) + 1)
 }
 
-/** Główny rząd paska: po lewej odtwarzacz i tryb czytania; po prawej stan (tuż przed ⚙), ⚙ i ?. */
+// Główny rząd paska: po lewej odtwarzacz i tryb czytania; po prawej stan (tuż przed ⚙), ⚙ i ?.
 function MainRow(ui: ElementTable, $: EngineInterface, s: EchoStatus, isSettingsShown: boolean, now: number) {
   const { Box, Button, Text } = ui
   return (
@@ -139,12 +143,15 @@ function MainRow(ui: ElementTable, $: EngineInterface, s: EchoStatus, isSettings
   )
 }
 
-/** Rysuje cały obszar Echo nad polem wpisywania. */
+// Rysuje cały obszar Echo nad polem wpisywania.
 export async function renderEchoBar($: EngineInterface, ui: ElementTable) {
   await applyUiLanguage($)
+  const isActivated = await readIsActivated($)
+  // Stan uruchomienia jeszcze się wczytuje: nie zgadujemy (inaczej mignąłby ekran pierwszego uruchomienia)
+  if (isActivated === null) return WaitingBar(ui)
   const s = await readStatus($)
   if (s === null) return OfflineBar(ui, $, await readSetup($))
-  if (!(await readIsActivated($))) return OnboardingBar(ui, $, s)
+  if (!isActivated) return OnboardingBar(ui, $, s)
   const isSettingsShown = await readIsSettingsOpen($)
   const { Box } = ui
   return (

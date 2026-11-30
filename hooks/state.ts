@@ -10,30 +10,31 @@ import { DEFAULT_UI_LANGUAGE, useUiLanguage } from './i18n'
 // Klucz w $.store (trwa między sesjami), pod którym leży wybrany język interfejsu.
 const UI_LANGUAGE_STORE_KEY = 'uiLanguage'
 
-/** Ostatni stan serwera mowy; null, gdy serwer nie odpowiada. */
+// Ostatni stan serwera mowy; null, gdy serwer nie odpowiada.
 const status = atom({ plugin: 'echo', key: 'status' } as const, null, { shape: 'status-6' })
-/** Katalog języków i głosów do panelu języków. */
+// Katalog języków i głosów do panelu języków.
 const catalog = atom({ plugin: 'echo', key: 'catalog' } as const, [], { shape: 'catalog-3' })
-/** Kod języka rozwiniętego w panelu języków ('' = żaden). */
+// Kod języka rozwiniętego w panelu języków ('' = żaden).
 const expandedLanguage = atom({ plugin: 'echo', key: 'expandedLanguage' } as const, '')
-/** Model z wieloma lektorami rozwinięty w panelu języków ('' = żaden). */
+// Model z wieloma lektorami rozwinięty w panelu języków ('' = żaden).
 const expandedModel = atom({ plugin: 'echo', key: 'expandedModel' } as const, '')
-/** Czy panel ustawień (⚙) jest otwarty. */
+// Czy panel ustawień (⚙) jest otwarty.
 const isSettingsOpen = atom({ plugin: 'echo', key: 'isSettingsOpen' } as const, false)
-/** Postęp pierwszej instalacji (Python, Piper) i uruchamiania serwera. */
+// Postęp pierwszej instalacji (Python, Piper) i uruchamiania serwera.
 const setup = atom(
   { plugin: 'echo', key: 'setup' } as const,
   { phase: 'idle', message: '', params: {} },
   { shape: 'setup-2' },
 )
-/** Język interfejsu Echo (kod ISO); domyślnie angielski. */
+// Język interfejsu Echo (kod ISO); domyślnie angielski.
 const uiLanguage = atom({ plugin: 'echo', key: 'uiLanguage' } as const, DEFAULT_UI_LANGUAGE)
-/** Czy użytkownik uruchomił Echo („Uruchom Echo” po pierwszej instalacji); trwa między sesjami ($.store). */
-const isActivated = atom({ plugin: 'echo', key: 'isActivated' } as const, false)
+// Czy użytkownik uruchomił Echo („Uruchom Echo” po pierwszej instalacji); trwa między sesjami ($.store).
+// null = jeszcze nie wczytane ze $.store (pasek pokazuje wtedy „czekam na dane”, a nie ekran pierwszego uruchomienia)
+const isActivated = atom({ plugin: 'echo', key: 'isActivated' } as const, null, { shape: 'activated-2' })
 // Klucz w $.store z informacją, że Echo zostało uruchomione.
 const ACTIVATED_STORE_KEY = 'activated'
 
-// ------------------------------------------------- odczyt (podczas rysowania) ---
+// #region Odczyt (podczas rysowania)
 export async function readStatus($: EngineInterface): Promise<EchoStatus | null> {
   return read($, status)
 }
@@ -58,53 +59,54 @@ export async function readSetup($: EngineInterface): Promise<EchoSetup> {
   return read($, setup)
 }
 
-/** Czyta język interfejsu i ustawia go dla t(); wywoływane na początku rysowania i obsługi komend. */
+// Czyta język interfejsu i ustawia go dla t(); wywoływane na początku rysowania i obsługi komend.
 export async function applyUiLanguage($: EngineInterface): Promise<string> {
   const code = await read($, uiLanguage)
   useUiLanguage(code)
   return code
 }
 
+// #endregion
 
-// ------------------------------------------- zapis (z obsługi zdarzeń i kliknięć) ---
-/** Zapisuje stan serwera. */
+// #region Zapis (z obsługi zdarzeń i kliknięć)
+// Zapisuje stan serwera.
 export async function writeStatus($: EngineInterface, value: EchoStatus | null): Promise<void> {
   await update($, status, () => value)
 }
 
-/** Zapisuje katalog języków. */
+// Zapisuje katalog języków.
 export async function writeCatalog($: EngineInterface, value: EchoCatalogGroup[]): Promise<void> {
   await update($, catalog, () => value)
 }
 
-/** Rozwija język w panelu albo zwija, gdy był rozwinięty. */
+// Rozwija język w panelu albo zwija, gdy był rozwinięty.
 export async function toggleExpandedLanguage($: EngineInterface, code: string): Promise<void> {
   await update($, expandedLanguage, current => (current === code ? '' : code))
 }
 
-/** Rozwija listę lektorów modelu albo ją zwija. */
+// Rozwija listę lektorów modelu albo ją zwija.
 export async function toggleExpandedModel($: EngineInterface, model: string): Promise<void> {
   await update($, expandedModel, current => (current === model ? '' : model))
 }
 
-/** Zapisuje, czy panel ustawień jest otwarty (podświetla ⚙ na pasku). */
+// Zapisuje, czy panel ustawień jest otwarty (podświetla ⚙ na pasku).
 export async function writeSettingsOpen($: EngineInterface, isOpen: boolean): Promise<void> {
   await update($, isSettingsOpen, () => isOpen)
 }
 
-/** Ustawia postęp instalacji widoczny na pasku. */
+// Ustawia postęp instalacji widoczny na pasku.
 export async function writeSetup($: EngineInterface, value: EchoSetup): Promise<void> {
   await update($, setup, () => value)
 }
 
-/** Zmienia język interfejsu i zapamiętuje go na kolejne sesje. */
+// Zmienia język interfejsu i zapamiętuje go na kolejne sesje.
 export async function writeUiLanguage($: EngineInterface, code: string): Promise<void> {
   await update($, uiLanguage, () => code)
   await $.store.set(UI_LANGUAGE_STORE_KEY, code)
   useUiLanguage(code)
 }
 
-/** Na starcie sesji wczytuje zapamiętany język interfejsu; bez wyboru użytkownika - startowy (startup.json). */
+// Na starcie sesji wczytuje zapamiętany język interfejsu; bez wyboru użytkownika - startowy (startup.json).
 export async function loadUiLanguage($: EngineInterface, startupCode?: string): Promise<void> {
   const saved = await $.store.get(UI_LANGUAGE_STORE_KEY)
   const code = typeof saved === 'string' ? saved : (startupCode ?? DEFAULT_UI_LANGUAGE)
@@ -112,19 +114,22 @@ export async function loadUiLanguage($: EngineInterface, startupCode?: string): 
   useUiLanguage(code)
 }
 
-/** Czy Echo jest uruchomione (czyta odpowiedzi i dopisuje zdanie do instrukcji Claude'a). */
-export async function readIsActivated($: EngineInterface): Promise<boolean> {
+// Czy Echo jest uruchomione (czyta odpowiedzi i dopisuje zdanie do instrukcji Claude'a):
+// true / false, albo null, gdy stan nie jest jeszcze wczytany ze $.store.
+export async function readIsActivated($: EngineInterface): Promise<boolean | null> {
   return read($, isActivated)
 }
 
-/** Na starcie sesji wczytuje, czy Echo było już uruchomione (po pierwszej instalacji: nie). */
+// Na starcie sesji wczytuje, czy Echo było już uruchomione (po pierwszej instalacji: nie).
 export async function loadActivation($: EngineInterface): Promise<void> {
   const saved = await $.store.get(ACTIVATED_STORE_KEY)
   await update($, isActivated, () => saved === true)
 }
 
-/** „Uruchom Echo”: zapamiętuje uruchomienie na kolejne sesje. */
+// „Uruchom Echo”: zapamiętuje uruchomienie na kolejne sesje.
 export async function writeActivated($: EngineInterface): Promise<void> {
   await update($, isActivated, () => true)
   await $.store.set(ACTIVATED_STORE_KEY, true)
 }
+
+// #endregion

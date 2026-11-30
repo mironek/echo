@@ -30,7 +30,7 @@ import {
 } from '../state'
 import { styles } from '../styles'
 
-/** Teksty przycisków akcji w bieżącym języku: tekst, spacja, ikona. */
+// Teksty przycisków akcji w bieżącym języku: tekst, spacja, ikona.
 function actionLabels() {
   return {
     download: `${t('languages.download')} ${DOWNLOAD_ICON}`,
@@ -39,21 +39,19 @@ function actionLabels() {
   }
 }
 
-/** Szerokość kolumny przycisków: najdłuższy tekst akcji z marginesem, żeby przyciski stały równo. */
+// Szerokość kolumny przycisków: najdłuższy tekst akcji z marginesem, żeby przyciski stały równo.
 function actionWidth(): number {
   return Math.max(...Object.values(actionLabels()).map(label => label.length)) + ACTION_EXTRA_WIDTH
 }
 
-/** Ustawia głos (albo lektora) jako domyślny dla jego języka; język odczytu (np. Auto) się nie zmienia. */
+// Ustawia głos (albo lektora) jako domyślny dla jego języka; język odczytu (np. Auto) się nie zmienia.
 function makeDefault($: EngineInterface, voiceKey: string): void {
   const code = voiceKey.split('_')[0] ?? voiceKey
   void control($, '/config', { voiceForLanguage: { [code]: voiceKey } })
 }
 
-/**
- * Przycisk-kropka domyślnego głosu, bez tła: ◉ przy domyślnym, ○ przy pozostałych - kliknięcie ustawia głos
- * jako domyślny. Bez głosu: puste miejsce tej samej szerokości, żeby kolumna przycisków stała równo.
- */
+// Przycisk-kropka domyślnego głosu, bez tła: ◉ przy domyślnym, ○ przy pozostałych - kliknięcie ustawia głos
+// jako domyślny. Bez głosu: puste miejsce tej samej szerokości, żeby kolumna przycisków stała równo.
 function DefaultButton(ui: ElementTable, $: EngineInterface, id: string, voiceKey: string | null, isDefault: boolean) {
   const { Box, Button, Text } = ui
   // Większa kropka: rozmiar tekstu działa w przycisku (kolor nie - przycisk narzuca swój).
@@ -73,7 +71,7 @@ function DefaultButton(ui: ElementTable, $: EngineInterface, id: string, voiceKe
   )
 }
 
-/** Przycisk akcji głosu przy prawej krawędzi: „Pobieram …”, „Usuń ✕” albo „Pobierz ⤓”; null = puste miejsce. */
+// Przycisk akcji głosu przy prawej krawędzi: „Pobieram …”, „Usuń ✕” albo „Pobierz ⤓”; null = puste miejsce.
 function VoiceAction(ui: ElementTable, $: EngineInterface, voice: EchoCatalogVoice | null, isPending: boolean) {
   const { Box, Button, Text } = ui
   const labels = actionLabels()
@@ -101,7 +99,7 @@ function VoiceAction(ui: ElementTable, $: EngineInterface, voice: EchoCatalogVoi
   )
 }
 
-/** Imiona lektorów rozwiniętego modelu (najwyżej MAX_SPEAKERS_SHOWN, reszta jako „…i jeszcze N”), z kropką domyślnego. */
+// Imiona lektorów rozwiniętego modelu (najwyżej MAX_SPEAKERS_SHOWN, reszta jako „…i jeszcze N”), z kropką domyślnego.
 function SpeakerRows(ui: ElementTable, $: EngineInterface, voice: EchoCatalogVoice, defaultVoice: string | undefined) {
   const { Box, Text } = ui
   const shown = voice.speakerNames.slice(0, MAX_SPEAKERS_SHOWN)
@@ -138,14 +136,14 @@ function SpeakerRows(ui: ElementTable, $: EngineInterface, voice: EchoCatalogVoi
   ]
 }
 
-/** Głos, który ustawia kropka przy modelu: zapamiętany lektor tego modelu, inaczej pierwszy od góry. */
+// Głos, który ustawia kropka przy modelu: zapamiętany lektor tego modelu, inaczej pierwszy od góry.
 function modelDefaultTarget(voice: EchoCatalogVoice, defaultVoice: string | undefined): string {
   if (voice.speakerNames.length <= 1) return voice.voice
   if (defaultVoice !== undefined && modelOf(defaultVoice) === voice.voice) return defaultVoice
   return `${voice.voice}#${voice.speakerNames[0]}`
 }
 
-/** Jeden głos rozwiniętego języka: kropka domyślnego głosu, opis (przy wielu lektorach - rozwijany), akcja po prawej. */
+// Jeden głos rozwiniętego języka: kropka domyślnego głosu, opis (przy wielu lektorach - rozwijany), akcja po prawej.
 function VoiceRow(
   ui: ElementTable,
   $: EngineInterface,
@@ -192,7 +190,7 @@ function VoiceRow(
   )
 }
 
-/** Jeden język: rozwijany nagłówek (nazwa po lewej, liczba głosów po prawej) i lista jego głosów. */
+// Jeden język: rozwijany nagłówek (nazwa po lewej, liczba głosów po prawej) i lista jego głosów.
 function LanguageGroup(
   ui: ElementTable,
   $: EngineInterface,
@@ -221,7 +219,7 @@ function LanguageGroup(
   )
 }
 
-/** Zainstalowane języki na górze, potem alfabetycznie według nazwy w języku interfejsu. */
+// Zainstalowane języki na górze, potem alfabetycznie według nazwy w języku interfejsu.
 function sortedGroups(groups: EchoCatalogGroup[]): EchoCatalogGroup[] {
   const nameOf = (group: EchoCatalogGroup) => languageName(group.code, group.name)
   return [...groups].sort(
@@ -229,7 +227,7 @@ function sortedGroups(groups: EchoCatalogGroup[]): EchoCatalogGroup[] {
   )
 }
 
-/** Rysuje panel języków. */
+// Rysuje panel języków.
 export async function renderLanguagesPane($: EngineInterface, ui: ElementTable) {
   const { Box, Text } = ui
   await applyUiLanguage($)

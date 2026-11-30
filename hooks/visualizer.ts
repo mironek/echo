@@ -32,29 +32,25 @@ const BAR_WIDTH_SHARE = 0.48
 // Jak bardzo różnią się słupki między sobą (stały „profil” korektora graficznego).
 const BAR_PROFILE = Array.from({ length: BAR_COUNT }, (_, i) => 0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + 0.6)))
 
-/** Liczba z dwoma miejscami po przecinku (krótszy zapis SVG). */
+// Liczba z dwoma miejscami po przecinku (krótszy zapis SVG).
 function num(value: number): string {
   return String(Math.round(value * 100) / 100)
 }
 
-/** Kolor wizualizacji: nazwany z listy VISUAL_COLORS albo podany wprost (#hex); nieznany = pierwszy z listy. */
+// Kolor wizualizacji: nazwany z listy VISUAL_COLORS albo podany wprost (#hex); nieznany = pierwszy z listy.
 export function visualColor(color: string): string {
   if (/^#[0-9a-f]{3,8}$/i.test(color)) return color
   return VISUAL_COLORS.find(one => one.id === color)?.hex ?? VISUAL_COLORS[0]?.hex ?? '#EC793C'
 }
 
-/**
- * „Okno” wygaszające brzegi: 0 przy lewej i prawej krawędzi, 1 w środku (połowa sinusa, złagodzona potęgą),
- * żeby fala i słupki nie urywały się na brzegu, tylko płynnie zaczynały i kończyły.
- */
+// „Okno” wygaszające brzegi: 0 przy lewej i prawej krawędzi, 1 w środku (połowa sinusa, złagodzona potęgą),
+// żeby fala i słupki nie urywały się na brzegu, tylko płynnie zaczynały i kończyły.
 function edgeWindow(position: number): number {
   return Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, position))), 0.8)
 }
 
-/**
- * Klatki animacji efektu: obwiednia przeliczona na `fps` klatek na sekundę (średnia z grup), ale nie więcej,
- * niż zmieści się w obrazku (`charsPerFrame` = ile znaków SVG zajmuje jedna klatka), wzmocniona mnożnikiem.
- */
+// Klatki animacji efektu: obwiednia przeliczona na `fps` klatek na sekundę (średnia z grup), ale nie więcej,
+// niż zmieści się w obrazku (`charsPerFrame` = ile znaków SVG zajmuje jedna klatka), wzmocniona mnożnikiem.
 function framesOf(visual: EchoVisual, gain: number, fps: number, charsPerFrame: number): number[] {
   const levels = visual.levels.length > 0 ? visual.levels : [0]
   const duration = levels.length * visual.step
@@ -70,28 +66,26 @@ function framesOf(visual: EchoVisual, gain: number, fps: number, charsPerFrame: 
   return grouped.map(level => Math.min(1, level * gain))
 }
 
-/** Powtarzalna „losowa” liczba 0-1 dla słupka i klatki (drgania słupków bez prawdziwego losowania). */
+// Powtarzalna „losowa” liczba 0-1 dla słupka i klatki (drgania słupków bez prawdziwego losowania).
 function noise(bar: number, frame: number): number {
   const value = Math.sin(bar * 12.9898 + frame * 78.233) * 43758.5453
   return value - Math.floor(value)
 }
 
-/** Wspólne atrybuty animacji: czas trwania sekcji i start przesunięty o czas, który już minął. */
+// Wspólne atrybuty animacji: czas trwania sekcji i start przesunięty o czas, który już minął.
 function timing(visual: EchoVisual, elapsedSeconds: number): string {
   const duration = Math.max(0.1, visual.levels.length * visual.step)
   return `dur="${num(duration)}s" begin="${num(-elapsedSeconds)}s" fill="freeze" calcMode="linear"`
 }
 
-/**
- * Fala: dwie sinusoidy w nieruchomym „oknie” (amplituda zero przy brzegach); ruch to przesuwanie fazy
- * (kolejne kształty ścieżki), a wysokość całości idzie za głośnością mowy.
- */
+// Fala: dwie sinusoidy w nieruchomym „oknie” (amplituda zero przy brzegach); ruch to przesuwanie fazy
+// (kolejne kształty ścieżki), a wysokość całości idzie za głośnością mowy.
 function waveSvg(visual: EchoVisual, elapsed: number, color: string): string {
   const width = VISUAL_SIZE.wave
   const frames = framesOf(visual, VISUAL_GAIN.wave, VISUAL_FPS.wave, 8)
   const scale = frames.map(level => `1 ${num(Math.max(MIN_LEVEL, level))}`).join(';')
   const amplitude = VISUAL_HEIGHT / 2 - 1.5
-  /** Ścieżka sinusoidy o danym okresie i fazie (0-1), wygaszona przy brzegach. */
+  // Ścieżka sinusoidy o danym okresie i fazie (0-1), wygaszona przy brzegach.
   const path = (period: number, phase: number) => {
     const points: string[] = []
     for (let x = 0; x <= width; x += 2) {
@@ -100,7 +94,7 @@ function waveSvg(visual: EchoVisual, elapsed: number, color: string): string {
     }
     return 'M' + points.join(' L')
   }
-  /** Maska warstwy: poziomy gradient, czarny (niewidoczny) przy brzegach, biały w środku. */
+  // Maska warstwy: poziomy gradient, czarny (niewidoczny) przy brzegach, biały w środku.
   const taperMask = (index: number, edge: number) =>
     `<linearGradient id="echo-taper-g${index}" x1="0" x2="${width}" y1="0" y2="0" gradientUnits="userSpaceOnUse">` +
     `<stop offset="0" stop-color="#000"/><stop offset="${num(edge)}" stop-color="#fff"/>` +
@@ -108,12 +102,12 @@ function waveSvg(visual: EchoVisual, elapsed: number, color: string): string {
     `<mask id="echo-taper-${index}" maskUnits="userSpaceOnUse" x="0" y="${-VISUAL_HEIGHT}" width="${width}" ` +
     `height="${VISUAL_HEIGHT * 2}"><rect x="0" y="${-VISUAL_HEIGHT}" width="${width}" height="${VISUAL_HEIGHT * 2}" ` +
     `fill="url(#echo-taper-g${index})"/></mask>`
-  /** Jedna warstwa fali: kształt zmienia się w kolejnych fazach, w kółko; maska wygasza ją przy brzegach. */
+  // Jedna warstwa fali: kształt zmienia się w kolejnych fazach, w kółko; maska wygasza ją przy brzegach.
   const layer = (shapes: string[], seconds: number, opacity: number, width: number, mask: number) =>
     `<path d="${shapes[0]}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${num(width)}" ` +
     `stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" mask="url(#echo-taper-${mask})">` +
     `<animate attributeName="d" values="${shapes.join(';')}" dur="${seconds}s" repeatCount="indefinite"/></path>`
-  /** Fale: pierwsza ze wszystkimi warstwami zwężenia (linia zanika ku brzegom), druga - jedna cienka, przygaszona. */
+  // Fale: pierwsza ze wszystkimi warstwami zwężenia (linia zanika ku brzegom), druga - jedna cienka, przygaszona.
   const waves = WAVE_PERIODS.map((period, i) => {
     const shapes = Array.from({ length: WAVE_PHASES + 1 }, (_, phase) => path(period, phase / WAVE_PHASES))
     const seconds = WAVE_CYCLE_SECONDS[i] ?? 1
@@ -129,7 +123,7 @@ function waveSvg(visual: EchoVisual, elapsed: number, color: string): string {
   )
 }
 
-/** Słupki: wąskie słupki korektora; skrajne niższe (jak brzegi fali), każdy z innym profilem i małym opóźnieniem. */
+// Słupki: wąskie słupki korektora; skrajne niższe (jak brzegi fali), każdy z innym profilem i małym opóźnieniem.
 function barsSvg(visual: EchoVisual, elapsed: number, color: string): string {
   const width = VISUAL_SIZE.bars
   const frames = framesOf(visual, VISUAL_GAIN.bars, VISUAL_FPS.bars, 8 * BAR_COUNT)
@@ -156,7 +150,7 @@ function barsSvg(visual: EchoVisual, elapsed: number, color: string): string {
   return bars.join('')
 }
 
-/** Kropka: dyskretne kółko z ostrym brzegiem, które rośnie z głośnością (do średnicy VISUAL_SIZE.dot). */
+// Kropka: dyskretne kółko z ostrym brzegiem, które rośnie z głośnością (do średnicy VISUAL_SIZE.dot).
 function dotSvg(visual: EchoVisual, elapsed: number, color: string): string {
   const frames = framesOf(visual, VISUAL_GAIN.dot, VISUAL_FPS.dot, 6)
   const { width, height } = visualSize('dot')
@@ -170,7 +164,7 @@ function dotSvg(visual: EchoVisual, elapsed: number, color: string): string {
   )
 }
 
-/** Rozmiar obrazka efektu w pikselach CSS: fala i słupki - szerokość z VISUAL_SIZE, kropka - jej średnica z zapasem. */
+// Rozmiar obrazka efektu w pikselach CSS: fala i słupki - szerokość z VISUAL_SIZE, kropka - jej średnica z zapasem.
 export function visualSize(kind: VisualizerKind): { width: number; height: number } {
   if (kind === 'dot') {
     const side = Math.ceil(VISUAL_SIZE.dot + 2)
@@ -179,7 +173,7 @@ export function visualSize(kind: VisualizerKind): { width: number; height: numbe
   return { width: kind === 'bars' ? VISUAL_SIZE.bars : VISUAL_SIZE.wave, height: VISUAL_HEIGHT }
 }
 
-/** Cały obrazek SVG wybranego efektu dla czytanej sekcji; elapsedSeconds = ile sekcji już zabrzmiało. */
+// Cały obrazek SVG wybranego efektu dla czytanej sekcji; elapsedSeconds = ile sekcji już zabrzmiało.
 export function visualSvg(kind: VisualizerKind, visual: EchoVisual, elapsedSeconds: number, colorSetting: string): string {
   const color = visualColor(colorSetting)
   const body =

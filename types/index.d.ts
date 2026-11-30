@@ -2,7 +2,7 @@
 
 export type EchoLanguage = { code: string; name: string }
 
-/** Stan serwera mowy (odpowiedź /status) i ustawienia użytkownika. */
+// Stan serwera mowy (odpowiedź /status) i ustawienia użytkownika.
 export type EchoStatus = {
   isOnline: boolean
   apiVersion: number
@@ -40,7 +40,7 @@ export type EchoStatus = {
   downloadError: string | null
 }
 
-/** Wizualizacja czytanej sekcji: obwiednia głośności (poziomy 0-1 co `step` sekund) i czas startu sekcji. */
+// Wizualizacja czytanej sekcji: obwiednia głośności (poziomy 0-1 co `step` sekund) i czas startu sekcji.
 export type EchoVisual = {
   id: string
   startedAt: number
@@ -49,7 +49,7 @@ export type EchoVisual = {
   levels: number[]
 }
 
-/** Jeden głos z katalogu Piper. */
+// Jeden głos z katalogu Piper.
 export type EchoCatalogVoice = {
   voice: string
   name: string
@@ -61,7 +61,7 @@ export type EchoCatalogVoice = {
   isInstalled: boolean
 }
 
-/** Język z katalogu Piper i jego głosy. */
+// Język z katalogu Piper i jego głosy.
 export type EchoCatalogGroup = {
   code: string
   name: string
@@ -70,7 +70,7 @@ export type EchoCatalogGroup = {
   installedCount: number
 }
 
-/** Postęp pierwszej instalacji (Python, Piper) i uruchamiania serwera: klucz tekstu i jego parametry. */
+// Postęp pierwszej instalacji (Python, Piper) i uruchamiania serwera: klucz tekstu i jego parametry.
 export type EchoSetup = {
   phase: 'idle' | 'checking' | 'installing' | 'starting' | 'failed'
   message: string
@@ -87,7 +87,7 @@ declare module 'claude-code' {
       isSettingsOpen: boolean
       setup: Shaped<EchoSetup>
       uiLanguage: string
-      isActivated: boolean
+      isActivated: Shaped<boolean | null>
     }
   }
 }
