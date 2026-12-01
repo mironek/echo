@@ -24,6 +24,8 @@ export const styles = {
   rightGroup: { gap: 1, alignItems: 'center', flexShrink: 0 },
   // Panel ustawień (⚙): elementy w kolumnie (panel przewija się sam).
   settingsBlock: { flexDirection: 'column', alignItems: 'flex-start', gap: 'md', paddingY: 'sm' },
+  // Lewa kolumna tabeli ustawień (nazwa); szerokość podaje SettingsBlock.
+  settingsLabel: { flexShrink: 0, alignItems: 'center' },
   // Miejsce o stałej szerokości na ▶/⏸ z licznikiem; przycisk stoi przy prawej krawędzi.
   playSlot: {
     alignItems: 'center',

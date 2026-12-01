@@ -62,6 +62,8 @@ export const it: Messages = {
   'settings.announceLinks': 'Annuncia i link',
   'settings.yes': 'Sì',
   'settings.no': 'No',
+  'settings.englishPronunciation': 'Pronuncia inglese',
+  'settings.addVoice': 'Aggiungi voce',
   'color.orange': 'Arancione',
   'color.white': 'Bianco',
   'color.blue': 'Blu',

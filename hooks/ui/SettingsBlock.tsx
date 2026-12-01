@@ -1,7 +1,8 @@
-// Panel ustawień (⚙) obok czatu: głos i lektor, „+” do panelu języków, interfejs, dźwięki, ścieżki plików i linki, wizualizacja, pamięć.
+// Panel ustawień (⚙) obok czatu jako tabela: interfejs, głos („+ Dodaj głos” do panelu języków) i lektor, wymowa angielska,
+// ścieżki plików, linki, dźwięki, wizualizacja, pamięć.
 // Panel przewija się sam, więc pasek nad polem wpisywania zostaje zawsze widoczny.
 
-import type { ElementTable, EngineInterface } from 'claude-code'
+import type { ElementTable, EngineInterface, RenderChildren } from 'claude-code'
 
 import type { EchoStatus } from '../../types'
 import { changeUiLanguage } from '../commands'
@@ -12,6 +13,7 @@ import {
   LINK_READING_MODES,
   MEMORY_DAYS_OPTIONS,
   PATH_READING_MODES,
+  SETTINGS_LABEL_GAP,
   VISUAL_COLORS,
 } from '../config'
 import { UI_LANGUAGES, t, tPlural, uiLanguage } from '../i18n'
@@ -80,111 +82,158 @@ function pickSounds($: EngineInterface, value: string): void {
   )
 }
 
-// Rysuje blok ustawień w ramce, elementy w kolumnie.
+// Opcje Tak/Nie dla przełączników.
+function yesNoOptions(): { value: string; label: string }[] {
+  return [
+    { value: 'yes', label: t('settings.yes') },
+    { value: 'no', label: t('settings.no') },
+  ]
+}
+
+// Jeden wiersz tabeli ustawień: nazwa w lewej kolumnie (stała szerokość), lista i ewentualny przycisk w prawej.
+function SettingsRow(ui: ElementTable, key: string, label: string, labelWidth: number, controls: RenderChildren[]) {
+  const { Box, Text } = ui
+  return (
+    <Box key={key} {...styles.row}>
+      <Box key={`${key}-label`} {...styles.settingsLabel} width={labelWidth} minWidth={labelWidth}>
+        <Text>{label}</Text>
+      </Box>
+      {controls}
+    </Box>
+  )
+}
+
+// Rysuje panel ustawień jako tabelę: nazwa po lewej, wybór po prawej.
 export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
-  const { Box, Button, Select, Text } = ui
+  const { Box, Button, Select } = ui
   const fixedVoice = s.language !== 'auto' ? currentVoiceOf(s, s.language) : undefined
   const fixedModel = fixedVoice ? modelOf(fixedVoice) : undefined
   const speakers = fixedModel ? speakersOf(s, fixedModel) : []
+  const hasSpeakers = speakers.length > 1 && fixedVoice !== undefined
+  const hasColor = s.visualizer !== 'off'
+
+  // Szerokość lewej kolumny: najdłuższa nazwa w bieżącym języku interfejsu.
+  const labels = {
+    interface: t('settings.interfaceLanguage'),
+    voice: t('settings.voice'),
+    speaker: t('settings.speaker'),
+    english: t('settings.englishPronunciation'),
+    paths: t('settings.pathReading'),
+    links: t('settings.linkReading'),
+    announce: t('settings.announceLinks'),
+    sounds: t('settings.sounds'),
+    visualizer: t('settings.visualizer'),
+    color: t('settings.visualizerColor'),
+    memory: t('settings.memory'),
+  }
+  const labelWidth = Math.max(...Object.values(labels).map(label => label.length)) + SETTINGS_LABEL_GAP
 
   return (
     <Box key="settings-block" {...styles.settingsBlock}>
-      <Box key="voice-row" {...styles.row}>
+      {SettingsRow(ui, 'interface-row', labels.interface, labelWidth, [
+        <Select
+          key="interface-language"
+          options={UI_LANGUAGES.map(one => ({ value: one.code, label: one.name }))}
+          value={uiLanguage()}
+          onSelect={code => void changeUiLanguage($, code)}
+        />,
+      ])}
+      {SettingsRow(ui, 'voice-row', labels.voice, labelWidth, [
         <Select
           key="voice"
-          label={t('settings.voice')}
           options={voiceOptions(s)}
           value={fixedModel ? VOICE_PREFIX + fixedModel : 'auto'}
           onSelect={value => pickVoice($, s, value)}
-        />
-        {speakers.length > 1 && fixedVoice && (
+        />,
+      ])}
+      {/* Osobny wiersz pod listą głosów: przy długiej nazwie głosu przycisk obok listy byłby niewidoczny. */}
+      {SettingsRow(ui, 'add-voice-row', '', labelWidth, [
+        <Button key="languages" label={`+ ${t('settings.addVoice')}`} onPress={() => void switchToLanguagesPane($)} />,
+      ])}
+      {hasSpeakers &&
+        SettingsRow(ui, 'speaker-row', labels.speaker, labelWidth, [
           <Select
             key="speaker"
-            label={t('settings.speaker')}
             options={speakers.map(voice => ({
               value: voice,
               label: markDefault(voiceLabel(voice), voice === s.voiceForLanguage[s.language]),
             }))}
             value={fixedVoice}
             onSelect={voice => useVoice($, voice)}
-          />
-        )}
-        <Button key="languages" label="+" onPress={() => void switchToLanguagesPane($)} />
-      </Box>
-      <Select
-        key="interface-language"
-        label={t('settings.interfaceLanguage')}
-        options={UI_LANGUAGES.map(one => ({ value: one.code, label: one.name }))}
-        value={uiLanguage()}
-        onSelect={code => void changeUiLanguage($, code)}
-      />
-      <Select
-        key="sounds"
-        label={t('settings.sounds')}
-        options={[
-          { value: SOUNDS_OFF, label: t('settings.soundsOff') },
-          ...s.soundPacks.map(pack => ({ value: pack.id, label: soundPackLabel(pack) })),
-        ]}
-        value={s.soundCues ? s.soundPack : SOUNDS_OFF}
-        onSelect={value => pickSounds($, value)}
-      />
-      <Select
-        key="path-reading"
-        label={t('settings.pathReading')}
-        options={PATH_READING_MODES.map(mode => ({ value: mode, label: t(`pathReading.${mode}`) }))}
-        value={PATH_READING_MODES.includes(s.pathReading as never) ? s.pathReading : DEFAULT_PATH_READING}
-        onSelect={value => void control($, '/config', { pathReading: value })}
-      />
-      <Box key="link-row" {...styles.row}>
+          />,
+        ])}
+      {SettingsRow(ui, 'english-row', labels.english, labelWidth, [
+        <Select
+          key="english-pronunciation"
+          options={yesNoOptions()}
+          value={s.englishPronunciation === false ? 'no' : 'yes'}
+          onSelect={value => void control($, '/config', { englishPronunciation: value === 'yes' })}
+        />,
+      ])}
+      {SettingsRow(ui, 'path-row', labels.paths, labelWidth, [
+        <Select
+          key="path-reading"
+          options={PATH_READING_MODES.map(mode => ({ value: mode, label: t(`pathReading.${mode}`) }))}
+          value={PATH_READING_MODES.includes(s.pathReading as never) ? s.pathReading : DEFAULT_PATH_READING}
+          onSelect={value => void control($, '/config', { pathReading: value })}
+        />,
+      ])}
+      {SettingsRow(ui, 'link-row', labels.links, labelWidth, [
         <Select
           key="link-reading"
-          label={t('settings.linkReading')}
           options={LINK_READING_MODES.map(mode => ({ value: mode, label: t(`linkReading.${mode}`) }))}
           value={LINK_READING_MODES.includes(s.linkReading as never) ? s.linkReading : DEFAULT_LINK_READING}
           onSelect={value => void control($, '/config', { linkReading: value })}
-        />
+        />,
+      ])}
+      {SettingsRow(ui, 'announce-row', labels.announce, labelWidth, [
         <Select
           key="announce-links"
-          label={t('settings.announceLinks')}
-          options={[
-            { value: 'yes', label: t('settings.yes') },
-            { value: 'no', label: t('settings.no') },
-          ]}
+          options={yesNoOptions()}
           value={s.announceLinks === false ? 'no' : 'yes'}
           onSelect={value => void control($, '/config', { announceLinks: value === 'yes' })}
-        />
-      </Box>
-      <Box key="visualizer-row" {...styles.row}>
+        />,
+      ])}
+      {SettingsRow(ui, 'sounds-row', labels.sounds, labelWidth, [
+        <Select
+          key="sounds"
+          options={[
+            { value: SOUNDS_OFF, label: t('settings.soundsOff') },
+            ...s.soundPacks.map(pack => ({ value: pack.id, label: soundPackLabel(pack) })),
+          ]}
+          value={s.soundCues ? s.soundPack : SOUNDS_OFF}
+          onSelect={value => pickSounds($, value)}
+        />,
+      ])}
+      {SettingsRow(ui, 'visualizer-row', labels.visualizer, labelWidth, [
         <Select
           key="visualizer"
-          label={t('settings.visualizer')}
           options={VISUALIZER_KINDS.map(kind => ({ value: kind, label: t(`visualizer.${kind}`) }))}
           value={VISUALIZER_KINDS.includes(s.visualizer as never) ? s.visualizer : 'wave'}
           onSelect={value => void control($, '/config', { visualizer: value })}
-        />
-        {s.visualizer !== 'off' && (
+        />,
+      ])}
+      {hasColor &&
+        SettingsRow(ui, 'color-row', labels.color, labelWidth, [
           <Select
             key="visualizer-color"
-            label={t('settings.visualizerColor')}
             options={VISUAL_COLORS.map(color => ({ value: color.id, label: t(`color.${color.id}` as MessageKey) }))}
             value={VISUAL_COLORS.some(color => color.id === s.visualizerColor) ? s.visualizerColor : 'orange'}
             onSelect={value => void control($, '/config', { visualizerColor: value })}
-          />
-        )}
-      </Box>
-      <Box key="memory-row" {...styles.row}>
+          />,
+        ])}
+      {SettingsRow(ui, 'memory-row', labels.memory, labelWidth, [
         <Select
           key="memory"
-          label={t('settings.memory')}
           options={MEMORY_DAYS_OPTIONS.map(days => ({
             value: String(days),
             label: days === 0 ? t('settings.memoryOff') : tPlural('settings.memoryDays', days),
           }))}
           value={String(MEMORY_DAYS_OPTIONS.includes(s.historyDays) ? s.historyDays : 30)}
           onSelect={value => void control($, '/config', { historyDays: Number(value) })}
-        />
-        <Button key="clear-memory" label={t('settings.clearMemory')} onPress={() => void clearMemory($)} />
-      </Box>
+        />,
+        <Button key="clear-memory" label={t('settings.clearMemory')} onPress={() => void clearMemory($)} />,
+      ])}
     </Box>
   )
 }

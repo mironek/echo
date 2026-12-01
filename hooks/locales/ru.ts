@@ -62,6 +62,8 @@ export const ru: Messages = {
   'settings.announceLinks': 'Объявлять ссылки',
   'settings.yes': 'Да',
   'settings.no': 'Нет',
+  'settings.englishPronunciation': 'Английское произношение',
+  'settings.addVoice': 'Добавить голос',
   'color.orange': 'Оранжевый',
   'color.white': 'Белый',
   'color.blue': 'Синий',

@@ -62,6 +62,8 @@ export const pt: Messages = {
   'settings.announceLinks': 'Anunciar links',
   'settings.yes': 'Sim',
   'settings.no': 'Não',
+  'settings.englishPronunciation': 'Pronúncia inglesa',
+  'settings.addVoice': 'Adicionar voz',
   'color.orange': 'Laranja',
   'color.white': 'Branco',
   'color.blue': 'Azul',
