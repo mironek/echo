@@ -1,20 +1,32 @@
 """Przygotowanie tekstu do czytania: czyszczenie Markdownu i podział na sekcje."""
 import re
 
+from .spokenlinks import hideLinks, markdownLink, restoreLinks
+from .spokenpaths import speakPaths
+
 # Krótsze akapity (np. nagłówki) są doklejane do następnego.
 MIN_CHUNK_CHARS = 80
 # Dłuższe akapity są dzielone po zdaniach.
 MAX_CHUNK_CHARS = 1200
 
 
-def cleanMarkdown(text):
-    """Zamienia odpowiedź w Markdownie na zwykły tekst do czytania (bez bloków kodu i adresów linków)."""
+def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", announceLinks=True):
+    """Zamienia odpowiedź w Markdownie na zwykły tekst do czytania (bez bloków kodu i adresów linków).
+
+    pathMode, linkMode i language: jak czytać ścieżki plików (spokenpaths.py) i linki (spokenlinks.py);
+    domyślnie ścieżki bez zmian, a linki pominięte (tak liczy się język tekstu).
+    announceLinks: czy klikalny link dostaje zapowiedź „link do”.
+    """
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
     text = re.sub(r"```.*$", " ", text, flags=re.S)
     text = re.sub(r"`([^`]*)`", r"\1", text)
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
-    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"https?://\S+", " ", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", lambda m: markdownLink(m, linkMode, language, announceLinks), text)
+    # Adres w nawiasach ostrych <https://…> też jest klikalny: zostaje sam adres.
+    text = re.sub(r"<(https?://[^\s>]+)>", r"\1", text)
+    # Linki są schowane pod znacznikami, żeby obróbka ścieżek i Markdownu ich nie zmieniła.
+    text, links = hideLinks(text, linkMode, language, announceLinks)
+    text = speakPaths(text, pathMode, language)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"^\s{0,3}#{1,6}\s*(.*)$", r"\1.", text, flags=re.M)
     text = re.sub(r"^\s*[-*+]\s+", "", text, flags=re.M)
@@ -26,6 +38,7 @@ def cleanMarkdown(text):
     text = re.sub(r"[ \t]*\|[ \t]*", ", ", text)
     text = re.sub(r"\*\*|__|~~|\*", "", text)
     text = re.sub(r"[→←↔⇒]", ", ", text)
+    text = restoreLinks(text, links)
     text = re.sub(r"[ \t]+", " ", text)
     return text.strip()
 
