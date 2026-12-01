@@ -93,6 +93,9 @@ def statusPayload(server, sessionId):
         "visual": speaker.visual if isLoaded and speaker.state == "speaking" else None,
         "visualizer": config.get("visualizer", "wave"),
         "visualizerColor": config.get("visualizerColor", "orange"),
+        "pathReading": config.get("pathReading", "descriptive"),
+        "linkReading": config.get("linkReading", "descriptive"),
+        "announceLinks": config.get("announceLinks", True),
         "index": speaker.index if isLoaded else 0,
         "total": len(speaker.chunks) if isLoaded else sectionCount(saved["messages"]),
         "detected": speaker.detected,
@@ -150,6 +153,8 @@ def applyConfig(speaker, body):
         speaker.stop()
     if "speed" in body:
         speaker.changeSpeed()
+    if "pathReading" in body or "linkReading" in body or "announceLinks" in body:
+        speaker.changeReadingRules()
     if "language" in body or "voiceForLanguage" in body or "fallbackLanguage" in body:
         speaker.changeVoice()
 

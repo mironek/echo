@@ -66,7 +66,25 @@ class Speaker:
         if self.voiceKey:
             for message in self.turnMessages:
                 self.messageStarts.add(len(self.chunks))
-                self.chunks.extend(splitIntoChunks(cleanMarkdown(message)))
+                self.chunks.extend(splitIntoChunks(self.spokenText(message)))
+
+    def spokenText(self, text):
+        """Tekst wiadomości do czytania: bez Markdownu, ścieżki plików i linki w trybach z ustawień, w języku głosu."""
+        config = loadConfig()
+        return cleanMarkdown(
+            text,
+            config.get("pathReading", "descriptive"),
+            self.detected,
+            config.get("linkReading", "descriptive"),
+            config.get("announceLinks", True),
+        )
+
+    def changeReadingRules(self):
+        """Nowy tryb czytania ścieżek albo linków: sekcje są budowane na nowo (ich liczba się nie zmienia, więc pozycja zostaje)."""
+        with self.lock:
+            index = self.index
+            self.rebuildChunks()
+            self.index = min(index, max(0, len(self.chunks) - 1))
 
     def loadSession(self, sessionId):
         """Ładuje odpowiedź innej sesji (czatu); to, co grało, zostaje zatrzymane."""
@@ -153,6 +171,7 @@ class Speaker:
                 return
             firstNew = len(self.chunks)
             self.messageStarts.add(firstNew)
+            newChunks = splitIntoChunks(self.spokenText(text))
             self.chunks.extend(newChunks)
             if isLive and self.state == "idle":
                 action = "reading now (live)"
