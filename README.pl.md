@@ -113,16 +113,16 @@ Pasek nad polem wiadomości:
 
 | Element | Działanie |
 |---|---|
-| ▶ 3/12 / ⏸ 3/12 | Czyta bieżącą sekcję od jej początku / pauzuje ją; liczby to numer sekcji i liczba wszystkich sekcji |
-| ❮ i ❯ | Poprzednia i następna sekcja; w trakcie czytania od razu ją czytają. Na pierwszej i ostatniej sekcji są wyszarzone |
+| Lista sekcji (np. 3/12 i początek sekcji, tuż przed ❮ ❯) | Wybór sekcji: w trakcie czytania Echo od razu ją czyta, inaczej tylko ją wybiera (▶ zacznie od niej) |
+| ❮ i ❯ | Poprzednia i następna sekcja; w trakcie czytania od razu ją czytają. W trakcie czytania zatrzymują się na pierwszej i ostatniej sekcji; gdy czytanie jest zatrzymane, zawijają się (z pierwszej ❮ idzie na ostatnią, z ostatniej ❯ na pierwszą) |
+| ▶ / ⏸ | Czyta bieżącą sekcję od jej początku / pauzuje ją |
 | ⏹ | Zatrzymuje czytanie i wraca do pierwszej sekcji (wyszarzony, gdy nic nie jest czytane) |
-| Tempo (np. 1.0×) | Szybkość czytania, 0.8× - 2.0×; zmiana działa od razu, w trakcie czytania |
-| Tryb (Ręcznie / Wynik / Na żywo) | Kiedy Echo czyta samo - opis w „Kiedy Echo czyta” poniżej |
 | Status (po prawej, przed ⚙) | W trakcie czytania animowana wizualizacja mowy (Fala, Słupki albo Kropka - wybór w ⚙ → Wizualizacja); poza czytaniem szary tekst: pauza, gotowy, instalacja głosu |
-| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): Głos, Lektor, + (dodaj język), Interfejs, Dźwięki, Wizualizacja, Kolor, Pamięć |
+| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb czytania (Ręcznie / Wynik / Na żywo, opis w „Kiedy Echo czyta” poniżej), Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
 | Głos | **Auto** (rozpoznaje język odpowiedzi) albo konkretny język i głos, np. „Polski: Bass”; zmiana działa od razu |
-| Lektor | Pojawia się obok listy Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
-| + (obok Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
+| Lektor | Pojawia się pod listą Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
+| + Dodaj głos (pod Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
+| Tempo (np. 1.0×) | Szybkość czytania, 0.8× - 2.0×; zmiana działa od razu, w trakcie czytania |
 | Interfejs | Język paska, ustawień i komunikatów Echo |
 | ? | Otwiera tę pomoc |
 

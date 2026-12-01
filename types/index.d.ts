@@ -25,6 +25,8 @@ export type EchoStatus = {
   readingIndicator: string
   // Klucze bloków Markdownu czytanej sekcji (początki tekstu); null, gdy nic nie jest czytane.
   reading: string[] | null
+  // Początki sekcji do listy sekcji na pasku (puste dla niezaładowanej sesji).
+  sections: string[]
   index: number
   total: number
   detected: string | null
