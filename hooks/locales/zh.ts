@@ -62,6 +62,8 @@ export const zh: Messages = {
   'settings.announceLinks': '提示链接',
   'settings.yes': '是',
   'settings.no': '否',
+  'settings.englishPronunciation': '英语发音',
+  'settings.addVoice': '添加语音',
   'color.orange': '橙色',
   'color.white': '白色',
   'color.blue': '蓝色',

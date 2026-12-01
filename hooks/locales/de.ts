@@ -62,6 +62,8 @@ export const de: Messages = {
   'settings.announceLinks': 'Links ansagen',
   'settings.yes': 'Ja',
   'settings.no': 'Nein',
+  'settings.englishPronunciation': 'Englische Aussprache',
+  'settings.addVoice': 'Stimme hinzufügen',
   'color.orange': 'Orange',
   'color.white': 'Weiß',
   'color.blue': 'Blau',

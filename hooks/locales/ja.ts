@@ -62,6 +62,8 @@ export const ja: Messages = {
   'settings.announceLinks': 'リンクを知らせる',
   'settings.yes': 'はい',
   'settings.no': 'いいえ',
+  'settings.englishPronunciation': '英語の発音',
+  'settings.addVoice': '音声を追加',
   'color.orange': 'オレンジ',
   'color.white': '白',
   'color.blue': '青',

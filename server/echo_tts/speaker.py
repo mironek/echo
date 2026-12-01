@@ -77,6 +77,7 @@ class Speaker:
             self.detected,
             config.get("linkReading", "descriptive"),
             config.get("announceLinks", True),
+            config.get("englishPronunciation", True),
         )
 
     def changeReadingRules(self):
