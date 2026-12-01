@@ -1,7 +1,15 @@
 // Teksty do wyświetlenia: nazwy głosów i języków, licznik sekcji, opis stanu (wszystko przez tłumaczenia).
 
 import type { EchoCatalogVoice, EchoSetup, EchoStatus } from '../types'
-import { COUNTER_DIGITS, MAX_SPOKEN_THINKING_CHARS, PAD_SPACE, VOICE_INFO } from './config'
+import {
+  COUNTER_DIGITS,
+  MAX_SPOKEN_THINKING_CHARS,
+  PAD_SPACE,
+  PREVIEW_ELLIPSIS,
+  READING_MODES,
+  SECTION_PREVIEW_CHARS,
+  VOICE_INFO,
+} from './config'
 import { languageName, t, tPlural } from './i18n'
 import type { MessageKey } from './locales/en'
 
@@ -105,9 +113,28 @@ export function isVisibleThinking(text: string): boolean {
   return trimmed !== '' && !trimmed.includes('```') && trimmed.length <= MAX_SPOKEN_THINKING_CHARS
 }
 
-// Licznik sekcji o stałej szerokości (do 999/999), dopełniony spacjami niełamliwymi.
-export function sectionCounter(s: EchoStatus): string {
-  const current = s.total > 0 ? String(Math.min(s.index + 1, s.total)) : '0'
-  const total = String(s.total)
-  return current.padStart(COUNTER_DIGITS, PAD_SPACE) + '/' + total.padEnd(COUNTER_DIGITS, PAD_SPACE)
+// Licznik sekcji o stałej szerokości (do 999/999), dopełniony spacjami niełamliwymi; index od 0.
+export function sectionCounter(index: number, total: number): string {
+  const current = total > 0 ? String(Math.min(index + 1, total)) : '0'
+  return current.padStart(COUNTER_DIGITS, PAD_SPACE) + '/' + String(total).padEnd(COUNTER_DIGITS, PAD_SPACE)
+}
+
+// Tryb czytania z ustawień serwera: Ręcznie (nic samo), Wynik (po zakończeniu pracy), Na żywo (na bieżąco).
+export function readingModeOf(s: EchoStatus): (typeof READING_MODES)[number] {
+  if (!s.autoRead) return 'manual'
+  return s.liveRead ? 'live' : 'final'
+}
+
+// Szerokość etykiety listy sekcji w znakach: licznik „000/000” i (gdy włączony) odstęp z początkiem sekcji.
+export function sectionLabelWidth(): number {
+  return COUNTER_DIGITS * 2 + 1 + (SECTION_PREVIEW_CHARS > 0 ? 1 + SECTION_PREVIEW_CHARS : 0)
+}
+
+// Opcja listy sekcji: licznik i początek tekstu sekcji, zawsze tej samej szerokości (pasek nie skacze).
+export function sectionLabel(s: EchoStatus, index: number): string {
+  const counter = sectionCounter(index, s.total)
+  if (SECTION_PREVIEW_CHARS <= 0) return counter
+  const text = s.sections[index] ?? ''
+  const preview = text.length > SECTION_PREVIEW_CHARS ? text.slice(0, SECTION_PREVIEW_CHARS - 1) + PREVIEW_ELLIPSIS : text
+  return `${counter} ${preview.padEnd(SECTION_PREVIEW_CHARS, PAD_SPACE)}`
 }

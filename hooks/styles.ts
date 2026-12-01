@@ -4,7 +4,6 @@
 import {
   DEFAULT_SLOT_WIDTH,
   ICON_BUTTON_WIDTH,
-  PLAY_BUTTON_WIDTH,
   SPEAKER_INDENT,
   DOT_TEXT_GAP,
   STATUS_WIDTH,
@@ -28,24 +27,23 @@ export const styles = {
   quoteRow: { gap: 1, alignItems: 'flex-start' },
   // Wiadomość w trybie „Kolor” wskaźnika czytania (rysuje ją Echo): części jedna pod drugą jak akapity.
   tintedBody: { flexDirection: 'column', gap: 1, flexShrink: 1, minWidth: 0 },
+  // Nagłówek grupy ustawień na całą szerokość panelu: nazwa i linia, która wypełnia resztę miejsca.
+  settingsHeader: { gap: 1, alignItems: 'center', width: '100%', marginTop: 'sm' },
+  settingsHeaderLine: { flexGrow: 1, flexShrink: 1, minWidth: 0, overflow: 'hidden' },
   // Lewa kolumna tabeli ustawień (nazwa); szerokość podaje SettingsBlock.
   settingsLabel: { flexShrink: 0, alignItems: 'center' },
-  // Miejsce o stałej szerokości na ▶/⏸ z licznikiem; przycisk stoi przy prawej krawędzi.
-  playSlot: {
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    width: PLAY_BUTTON_WIDTH,
-    minWidth: PLAY_BUTTON_WIDTH,
-    flexShrink: 0,
-  },
   // Miejsce o stałej szerokości na tekst stanu, wyrównany do prawej.
   statusSlot: { justifyContent: 'flex-end', alignItems: 'center', flexShrink: 0, width: STATUS_WIDTH, minWidth: STATUS_WIDTH },
   // Miejsce o stałej szerokości na przycisk z jedną ikoną; przycisk wyśrodkowany, z tłem czy bez.
   iconSlot: { alignItems: 'center', justifyContent: 'center', width: ICON_BUTTON_WIDTH, minWidth: ICON_BUTTON_WIDTH, flexShrink: 0 },
   // Tekst nieaktywnego przycisku: najciemniejszy kolor tekstu z motywu (przycisk jest wtedy bez tła i ramki).
   disabledText: { color: 'subtle' },
-  // Grupa ❮ ❯: przyciski bliżej siebie niż reszta paska, żeby było widać, że należą do siebie.
-  navGroup: { alignItems: 'center', gap: 0, flexShrink: 0 },
+  // Odtwarzacz: ⏹, ▶ i para ❮ ❯ z odstępem jednego znaku między nimi.
+  transportGroup: { alignItems: 'center', gap: 1, flexShrink: 0 },
+  // Para przycisków z ikonami tuż obok siebie (❮ ❯ oraz ⚙ ?), bez dodatkowych odstępów.
+  buttonGroup: { alignItems: 'center', gap: 0, flexShrink: 0 },
+  // Miejsce o stałej szerokości na listę sekcji (szerokość podaje PlayerControls); lista przy lewej krawędzi, za ❮ ❯ (odstęp daje pasek).
+  sectionSlot: { alignItems: 'center', justifyContent: 'flex-start', flexShrink: 0 },
   // Wiersz listy na całą szerokość: tekst przy lewej krawędzi, licznik lub przycisk przy prawej.
   listRow: { width: '100%', gap: 1, alignItems: 'center', justifyContent: 'space-between' },
   // Lewa, tekstowa część wiersza listy: zajmuje wolne miejsce, za długi tekst kończy się wielokropkiem.

@@ -3,7 +3,7 @@
 import type { ElementTable, EngineInterface } from 'claude-code'
 
 import type { EchoSetup, EchoStatus } from '../../types'
-import { MODE_SELECT_EXTRA_WIDTH, PX_PER_CELL, STATUS_MIN_WIDTH_WITH_VISUAL, STATUS_WIDTH } from '../config'
+import { HELP_ICON, PX_PER_CELL, SETTINGS_ICON, STATUS_MIN_WIDTH_WITH_VISUAL, STATUS_WIDTH } from '../config'
 import { t } from '../i18n'
 import { setupText, stateText } from '../labels'
 import { openHelpPane, toggleSettingsPane } from '../panes'
@@ -12,7 +12,7 @@ import { applyUiLanguage, readIsActivated, readIsSettingsOpen, readServerGraceUn
 import { styles } from '../styles'
 import { visualSize, visualSvg } from '../visualizer'
 import type { VisualizerKind } from '../visualizer'
-import { PlayerControls } from './PlayerControls'
+import { IconButton, PlayerControls } from './PlayerControls'
 
 // Pasek na pierwsze chwile sesji, zanim Echo wczyta swój zapisany stan.
 function WaitingBar(ui: ElementTable) {
@@ -59,34 +59,6 @@ function OnboardingBar(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   )
 }
 
-type ReadingMode = 'manual' | 'final' | 'live'
-const READING_MODES: ReadingMode[] = ['manual', 'final', 'live']
-
-// Tryb czytania z ustawień serwera: Manual (nic samo), Auto (po zakończeniu pracy), Live (na bieżąco).
-function readingModeOf(s: EchoStatus): ReadingMode {
-  if (!s.autoRead) return 'manual'
-  return s.liveRead ? 'live' : 'final'
-}
-
-// Lista trybu czytania w miejscu o stałej szerokości (najdłuższa nazwa), żeby pasek się nie przesuwał.
-function ReadingModeSelect(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
-  const { Box, Select } = ui
-  const options = READING_MODES.map(mode => ({ value: mode, label: t(`mode.${mode}`) }))
-  const width = Math.max(...options.map(option => option.label.length)) + MODE_SELECT_EXTRA_WIDTH
-  return (
-    <Box key="mode-slot" alignItems="center" width={width} minWidth={width} flexShrink={0}>
-      <Select
-        key="mode"
-        options={options}
-        value={readingModeOf(s)}
-        onSelect={mode =>
-          void control($, '/config', { autoRead: mode !== 'manual', liveRead: mode === 'live' })
-        }
-      />
-    </Box>
-  )
-}
-
 // Stan po prawej stronie paska: w trakcie czytania animowana wizualizacja (SVG, gdy powierzchnia ją ma
 // i nie jest wyłączona w ⚙), inaczej tekst („gotowy”, „pauza”…). Obrazek ma klucz sekcji: nowa sekcja = nowy obrazek.
 function StatusIndicator(ui: ElementTable, s: EchoStatus, now: number) {
@@ -120,7 +92,7 @@ function statusWidth(s: EchoStatus): number {
   return Math.max(STATUS_MIN_WIDTH_WITH_VISUAL, Math.ceil(visualSize(kind).width / PX_PER_CELL) + 1)
 }
 
-// Główny rząd paska: po lewej odtwarzacz i tryb czytania; po prawej stan (tuż przed ⚙), ⚙ i ?.
+// Główny rząd paska: po lewej odtwarzacz (tryb czytania jest w ustawieniach); po prawej stan (tuż przed ⚙), ⚙ i ?.
 function MainRow(ui: ElementTable, $: EngineInterface, s: EchoStatus, isSettingsShown: boolean, now: number) {
   const { Box, Button, Text } = ui
   return (
@@ -128,19 +100,21 @@ function MainRow(ui: ElementTable, $: EngineInterface, s: EchoStatus, isSettings
       <Box key="left" {...styles.leftGroup}>
         <Text dimColor>Echo</Text>
         {PlayerControls(ui, $, s)}
-        {ReadingModeSelect(ui, $, s)}
       </Box>
       <Box key="right" {...styles.rightGroup}>
         <Box key="status" {...styles.statusSlot} width={statusWidth(s)} minWidth={statusWidth(s)}>
           {StatusIndicator(ui, s, now)}
         </Box>
-        <Button
-          key="settings"
-          label="⚙"
-          variant={isSettingsShown ? 'primary' : 'secondary'}
-          onPress={() => void toggleSettingsPane($)}
-        />
-        <Button key="help" label="?" onPress={() => void openHelpPane($)} />
+        <Box key="panel-buttons" {...styles.buttonGroup}>
+          {IconButton(ui, {
+            id: 'settings',
+            icon: SETTINGS_ICON,
+            isEnabled: true,
+            onPress: () => void toggleSettingsPane($),
+            variant: isSettingsShown ? 'primary' : 'secondary',
+          })}
+          {IconButton(ui, { id: 'help', icon: HELP_ICON, isEnabled: true, onPress: () => void openHelpPane($) })}
+        </Box>
       </Box>
     </Box>
   )

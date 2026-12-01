@@ -1,5 +1,6 @@
-// Panel ustawień (⚙) obok czatu jako tabela: interfejs, głos („+ Dodaj głos” do panelu języków) i lektor, wymowa angielska,
-// ścieżki plików, linki, dźwięki, wizualizacja, wskaźnik czytania, pamięć.
+// Panel ustawień (⚙) obok czatu jako tabela w grupach. Ogólne: interfejs. Czytanie: głos („+ Dodaj głos” do panelu
+// języków), lektor, tempo, tryb czytania, wskaźnik czytania, wymowa angielska, ścieżki, linki, pamięć.
+// Pozostałe: dźwięki, wizualizacja, kolor.
 // Panel przewija się sam, więc pasek nad polem wpisywania zostaje zawsze widoczny.
 
 import type { ElementTable, EngineInterface, RenderChildren } from 'claude-code'
@@ -14,12 +15,26 @@ import {
   LINK_READING_MODES,
   MEMORY_DAYS_OPTIONS,
   PATH_READING_MODES,
+  READING_MODES,
   READING_INDICATORS,
+  SETTINGS_HEADER_RULE,
+  SETTINGS_HEADER_RULE_LENGTH,
   SETTINGS_LABEL_GAP,
+  SPEED_OPTIONS,
   VISUAL_COLORS,
 } from '../config'
 import { UI_LANGUAGES, t, tPlural, uiLanguage } from '../i18n'
-import { currentVoiceOf, languageLabel, modelLabel, modelOf, modelsOf, soundPackLabel, speakersOf, voiceLabel } from '../labels'
+import {
+  currentVoiceOf,
+  languageLabel,
+  modelLabel,
+  modelOf,
+  modelsOf,
+  readingModeOf,
+  soundPackLabel,
+  speakersOf,
+  voiceLabel,
+} from '../labels'
 import { switchToLanguagesPane } from '../panes'
 import { callServer, clearMemory, control } from '../server'
 import type { MessageKey } from '../locales/en'
@@ -105,7 +120,25 @@ function SettingsRow(ui: ElementTable, key: string, label: string, labelWidth: n
   )
 }
 
-// Rysuje panel ustawień jako tabelę: nazwa po lewej, wybór po prawej.
+// Nagłówek grupy ustawień: nazwa i pozioma linia do końca panelu (linia z „─”, przycięta do szerokości, bo pole
+// nie ma ramki tylko od góry albo od dołu).
+function SettingsHeader(ui: ElementTable, key: string, title: string) {
+  const { Box, Text } = ui
+  return (
+    <Box key={key} {...styles.settingsHeader}>
+      <Text key={`${key}-title`} bold>
+        {title}
+      </Text>
+      <Box key={`${key}-line`} {...styles.settingsHeaderLine}>
+        <Text key={`${key}-rule`} dimColor wrap="clip">
+          {SETTINGS_HEADER_RULE.repeat(SETTINGS_HEADER_RULE_LENGTH)}
+        </Text>
+      </Box>
+    </Box>
+  )
+}
+
+// Rysuje panel ustawień jako tabelę w grupach (Ogólne, Czytanie, Pozostałe): nazwa po lewej, wybór po prawej.
 export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   const { Box, Button, Select } = ui
   const fixedVoice = s.language !== 'auto' ? currentVoiceOf(s, s.language) : undefined
@@ -119,6 +152,8 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
     interface: t('settings.interfaceLanguage'),
     voice: t('settings.voice'),
     speaker: t('settings.speaker'),
+    speed: t('settings.speed'),
+    mode: t('settings.readingMode'),
     english: t('settings.englishPronunciation'),
     paths: t('settings.pathReading'),
     links: t('settings.linkReading'),
@@ -133,6 +168,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
 
   return (
     <Box key="settings-block" {...styles.settingsBlock}>
+      {SettingsHeader(ui, 'general-header', t('settings.groupGeneral'))}
       {SettingsRow(ui, 'interface-row', labels.interface, labelWidth, [
         <Select
           key="interface-language"
@@ -141,6 +177,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
           onSelect={code => void changeUiLanguage($, code)}
         />,
       ])}
+      {SettingsHeader(ui, 'reading-header', t('settings.groupReading'))}
       {SettingsRow(ui, 'voice-row', labels.voice, labelWidth, [
         <Select
           key="voice"
@@ -165,6 +202,30 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
             onSelect={voice => useVoice($, voice)}
           />,
         ])}
+      {SettingsRow(ui, 'speed-row', labels.speed, labelWidth, [
+        <Select
+          key="speed"
+          options={SPEED_OPTIONS.map(one => ({ value: one, label: one + '×' }))}
+          value={SPEED_OPTIONS.find(one => Number(one) === s.speed) ?? '1.0'}
+          onSelect={value => void control($, '/config', { speed: Number(value) })}
+        />,
+      ])}
+      {SettingsRow(ui, 'mode-row', labels.mode, labelWidth, [
+        <Select
+          key="reading-mode"
+          options={READING_MODES.map(mode => ({ value: mode, label: t(`mode.${mode}`) }))}
+          value={readingModeOf(s)}
+          onSelect={mode => void control($, '/config', { autoRead: mode !== 'manual', liveRead: mode === 'live' })}
+        />,
+      ])}
+      {SettingsRow(ui, 'indicator-row', labels.indicator, labelWidth, [
+        <Select
+          key="reading-indicator"
+          options={READING_INDICATORS.map(kind => ({ value: kind, label: t(`readingIndicator.${kind}`) }))}
+          value={READING_INDICATORS.includes(s.readingIndicator as never) ? s.readingIndicator : DEFAULT_READING_INDICATOR}
+          onSelect={value => void control($, '/config', { readingIndicator: value })}
+        />,
+      ])}
       {SettingsRow(ui, 'english-row', labels.english, labelWidth, [
         <Select
           key="english-pronunciation"
@@ -197,6 +258,22 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
           onSelect={value => void control($, '/config', { announceLinks: value === 'yes' })}
         />,
       ])}
+      {SettingsRow(ui, 'memory-row', labels.memory, labelWidth, [
+        <Select
+          key="memory"
+          options={MEMORY_DAYS_OPTIONS.map(days => ({
+            value: String(days),
+            label: days === 0 ? t('settings.memoryOff') : tPlural('settings.memoryDays', days),
+          }))}
+          value={String(MEMORY_DAYS_OPTIONS.includes(s.historyDays) ? s.historyDays : 30)}
+          onSelect={value => void control($, '/config', { historyDays: Number(value) })}
+        />,
+      ])}
+      {/* Osobny wiersz pod listą pamięci, tak jak „+ Dodaj głos” pod głosem. */}
+      {SettingsRow(ui, 'clear-memory-row', '', labelWidth, [
+        <Button key="clear-memory" label={t('settings.clearMemory')} onPress={() => void clearMemory($)} />,
+      ])}
+      {SettingsHeader(ui, 'extras-header', t('settings.groupExtras'))}
       {SettingsRow(ui, 'sounds-row', labels.sounds, labelWidth, [
         <Select
           key="sounds"
@@ -225,26 +302,6 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
             onSelect={value => void control($, '/config', { visualizerColor: value })}
           />,
         ])}
-      {SettingsRow(ui, 'indicator-row', labels.indicator, labelWidth, [
-        <Select
-          key="reading-indicator"
-          options={READING_INDICATORS.map(kind => ({ value: kind, label: t(`readingIndicator.${kind}`) }))}
-          value={READING_INDICATORS.includes(s.readingIndicator as never) ? s.readingIndicator : DEFAULT_READING_INDICATOR}
-          onSelect={value => void control($, '/config', { readingIndicator: value })}
-        />,
-      ])}
-      {SettingsRow(ui, 'memory-row', labels.memory, labelWidth, [
-        <Select
-          key="memory"
-          options={MEMORY_DAYS_OPTIONS.map(days => ({
-            value: String(days),
-            label: days === 0 ? t('settings.memoryOff') : tPlural('settings.memoryDays', days),
-          }))}
-          value={String(MEMORY_DAYS_OPTIONS.includes(s.historyDays) ? s.historyDays : 30)}
-          onSelect={value => void control($, '/config', { historyDays: Number(value) })}
-        />,
-        <Button key="clear-memory" label={t('settings.clearMemory')} onPress={() => void clearMemory($)} />,
-      ])}
     </Box>
   )
 }
