@@ -11,7 +11,7 @@ import { DEFAULT_UI_LANGUAGE, useUiLanguage } from './i18n'
 const UI_LANGUAGE_STORE_KEY = 'uiLanguage'
 
 // Ostatni stan serwera mowy; null, gdy serwer nie odpowiada.
-const status = atom({ plugin: 'echo', key: 'status' } as const, null, { shape: 'status-6' })
+const status = atom({ plugin: 'echo', key: 'status' } as const, null, { shape: 'status-8' })
 // Katalog języków i głosów do panelu języków.
 const catalog = atom({ plugin: 'echo', key: 'catalog' } as const, [], { shape: 'catalog-3' })
 // Kod języka rozwiniętego w panelu języków ('' = żaden).
@@ -26,6 +26,8 @@ const setup = atom(
   { phase: 'idle', message: '', params: {} },
   { shape: 'setup-2' },
 )
+// Do kiedy (ms) pasek czeka na serwer po starcie albo restarcie, zamiast pokazywać „Uruchom” (0 = nie czeka).
+const serverGraceUntil = atom({ plugin: 'echo', key: 'serverGraceUntil' } as const, 0)
 // Język interfejsu Echo (kod ISO); domyślnie angielski.
 const uiLanguage = atom({ plugin: 'echo', key: 'uiLanguage' } as const, DEFAULT_UI_LANGUAGE)
 // Czy użytkownik uruchomił Echo („Uruchom Echo” po pierwszej instalacji); trwa między sesjami ($.store).
@@ -37,6 +39,11 @@ const ACTIVATED_STORE_KEY = 'activated'
 // #region Odczyt (podczas rysowania)
 export async function readStatus($: EngineInterface): Promise<EchoStatus | null> {
   return read($, status)
+}
+
+// Czas (ms), do którego pasek czeka na serwer zamiast pokazywać „Uruchom”.
+export async function readServerGraceUntil($: EngineInterface): Promise<number> {
+  return read($, serverGraceUntil)
 }
 
 export async function readCatalog($: EngineInterface): Promise<EchoCatalogGroup[]> {
@@ -92,6 +99,11 @@ export async function toggleExpandedModel($: EngineInterface, model: string): Pr
 // Zapisuje, czy panel ustawień jest otwarty (podświetla ⚙ na pasku).
 export async function writeSettingsOpen($: EngineInterface, isOpen: boolean): Promise<void> {
   await update($, isSettingsOpen, () => isOpen)
+}
+
+// Ustawia czas oczekiwania na serwer (0 = koniec czekania, pasek pokazuje „Uruchom”).
+export async function writeServerGraceUntil($: EngineInterface, value: number): Promise<void> {
+  await update($, serverGraceUntil, () => value)
 }
 
 // Ustawia postęp instalacji widoczny na pasku.

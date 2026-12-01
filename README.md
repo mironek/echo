@@ -85,6 +85,9 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | `sounds` | `"soft"` | Sounds: `off`, `soft`, `bell`, `drop` |
 | `memoryDays` | `30` | How long to keep each chat's answer, in days: `0` (off), `7`, `30`, `90` |
 | `visualizer` | `"wave"` | Reading visualizer: `off`, `wave`, `bars`, `dot` |
+| `pathReading` | `"descriptive"` | How file paths are read: `literal` (as written), `descriptive` (drive, folders, file name, without `\`, `_` and `-`) or `nameOnly` (file name only) |
+| `linkReading` | `"descriptive"` | How web links are read: `literal` (the address as written), `descriptive` (what it is and where, e.g. "repository echo by mironek", "video on YouTube") or `nameOnly` (just what it is, e.g. "repository echo"); IDs and codes are never read in the last two. Clickable links (http/https, Markdown links) start with "link to" when `announceLinks` is on, plain text like `www.example.com` never does |
+| `announceLinks` | `true` | Say "link to" before clickable links (`true`/`false`) |
 | `visualizerColor` | `"orange"` | Visualizer color: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` or your own `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Voices downloaded on first run (keys from the Piper catalog) |
 

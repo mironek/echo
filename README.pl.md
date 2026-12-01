@@ -85,6 +85,9 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | `sounds` | `"soft"` | Dźwięki: `off`, `soft` (Delikatny), `bell` (Dzwonek), `drop` (Kropla) |
 | `memoryDays` | `30` | Pamięć odpowiedzi czatu w dniach: `0` (wyłączona), `7`, `30`, `90` |
 | `visualizer` | `"wave"` | Wizualizacja czytania: `off`, `wave` (Fala), `bars` (Słupki), `dot` (Kropka) |
+| `pathReading` | `"descriptive"` | Czytanie ścieżek plików: `literal` (dosłownie), `descriptive` (opisowo: dysk, foldery, nazwa pliku, bez `\`, `_` i `-`) albo `nameOnly` (tylko nazwa pliku) |
+| `linkReading` | `"descriptive"` | Czytanie linków: `literal` (adres dosłownie), `descriptive` (co to jest i gdzie, np. "repozytorium echo użytkownika mironek", "wideo na YouTube") albo `nameOnly` (samo co to jest, np. "repozytorium echo"); w dwóch ostatnich kody i identyfikatory nie są czytane. Klikalne linki (http/https, linki Markdown) zaczynają się od "link do", gdy włączone jest `announceLinks`; zwykły tekst typu `www.example.com` nigdy |
+| `announceLinks` | `true` | Zapowiedź "link do" przed klikalnymi linkami (`true`/`false`) |
 | `visualizerColor` | `"orange"` | Kolor wizualizacji: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` albo własny `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Głosy pobierane przy pierwszym uruchomieniu (klucze z katalogu Piper) |
 

@@ -10,6 +10,8 @@ export const POLL_INTERVAL_MS = 1000
 export const FAST_POLL_INTERVAL_MS = 250
 export const SERVER_START_WAIT_MS = 20000
 export const SERVER_RESTART_PAUSE_MS = 1500
+// Ile czekać na serwer po starcie albo restarcie, zanim pasek pokaże przycisk „Uruchom” (wcześniej: „uruchamiam…”).
+export const SERVER_START_GRACE_MS = 30000
 // Instalacja Pipera przez pip może trwać kilka minut (maksimum $.process.run to 10 minut).
 export const PIP_INSTALL_TIMEOUT_MS = 600000
 export const VENV_CREATE_TIMEOUT_MS = 120000
@@ -71,6 +73,12 @@ export const ACTION_EXTRA_WIDTH = 4
 export const MAX_SPEAKERS_SHOWN = 30
 // Opcje pamięci odpowiedzi każdego czatu, w dniach (0 = nie zapisywać na dysku).
 export const MEMORY_DAYS_OPTIONS = [0, 7, 30, 90]
+// Tryby czytania ścieżek plików (serwer: spokenpaths.py): dosłownie, opisowo (dysk, foldery, plik), tylko nazwa pliku.
+export const PATH_READING_MODES = ['literal', 'descriptive', 'nameOnly'] as const
+export const DEFAULT_PATH_READING = 'descriptive'
+// Tryby czytania linków (serwer: spokenlinks.py): dosłownie z zapowiedzią „hiperlink”, opisowo (co to jest i gdzie), tylko nazwa.
+export const LINK_READING_MODES = ['literal', 'descriptive', 'nameOnly'] as const
+export const DEFAULT_LINK_READING = 'descriptive'
 export const SPEED_OPTIONS = ['0.8', '0.9', '1.0', '1.1', '1.25', '1.5', '1.75', '2.0']
 
 // #endregion

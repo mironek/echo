@@ -19,6 +19,9 @@ BUILT_IN = {
     "memoryDays": 30,
     "visualizer": "wave",
     "visualizerColor": "orange",
+    "pathReading": "descriptive",
+    "linkReading": "descriptive",
+    "announceLinks": True,
     "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"],
 }
 
@@ -55,4 +58,7 @@ def defaultConfig(systemLanguage):
         "historyDays": int(startup.get("memoryDays", 30)),
         "visualizer": startup.get("visualizer", "wave"),
         "visualizerColor": startup.get("visualizerColor", "orange"),
+        "pathReading": startup.get("pathReading", "descriptive"),
+        "linkReading": startup.get("linkReading", "descriptive"),
+        "announceLinks": bool(startup.get("announceLinks", True)),
     }

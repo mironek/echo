@@ -3,12 +3,20 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { EchoCatalogGroup, EchoStatus } from '../types'
-import { API_VERSION, SERVER_RESTART_PAUSE_MS, SERVER_START_WAIT_MS, SERVER_URL } from './config'
+import { API_VERSION, SERVER_RESTART_PAUSE_MS, SERVER_START_GRACE_MS, SERVER_START_WAIT_MS, SERVER_URL } from './config'
 import { t } from './i18n'
 import { voiceLabel } from './labels'
 import { ensurePython, launchServer, pluginEnv, setSetup } from './setup'
 import type { PluginEnv } from './setup'
-import { applyUiLanguage, readIsActivated, writeActivated, writeCatalog, writeStatus } from './state'
+import {
+  applyUiLanguage,
+  readIsActivated,
+  readServerGraceUntil,
+  writeActivated,
+  writeCatalog,
+  writeServerGraceUntil,
+  writeStatus,
+} from './state'
 
 let lastStatusJson = ''
 let isReadingNow = false
@@ -36,6 +44,7 @@ export async function storeStatus($: EngineInterface, raw: unknown): Promise<Ech
   const next: EchoStatus | null = raw === null ? null : { ...(raw as EchoStatus), isOnline: true }
   const json = JSON.stringify(next)
   isReadingNow = next?.state === 'speaking'
+  if (next === null) await expireServerGrace($)
   if (json !== lastStatusJson) {
     const previous = lastStatusJson ? (JSON.parse(lastStatusJson) as EchoStatus | null) : null
     lastStatusJson = json
@@ -167,6 +176,7 @@ async function waitForServer($: EngineInterface): Promise<boolean> {
 // Dba o to, żeby działał serwer mowy tej wtyczki: przy pierwszym razie instaluje Pythona z Piperem,
 // wymienia serwer innej wersji i uruchamia go w tle. Zwraca true, gdy serwer odpowiada.
 export async function ensureServer($: EngineInterface): Promise<boolean> {
+  await extendServerGrace($)
   const raw = await callServer($, '/status')
   if (isStartingServer) return raw !== null
   const env = await pluginEnv($)
@@ -197,8 +207,21 @@ export async function clearMemory($: EngineInterface): Promise<void> {
   $.ui.toast(t('toast.memoryCleared'))
 }
 
+// Przedłuża czas, w którym brak serwera znaczy „uruchamia się”, a nie „nie działa”.
+async function extendServerGrace($: EngineInterface): Promise<void> {
+  const until = (await $.clock.now()) + SERVER_START_GRACE_MS
+  await writeServerGraceUntil($, Math.max(await readServerGraceUntil($), until))
+}
+
+// Koniec czekania na serwer: zerowanie przerysowuje pasek, który pokazuje wtedy „Uruchom”.
+async function expireServerGrace($: EngineInterface): Promise<void> {
+  const until = await readServerGraceUntil($)
+  if (until > 0 && !isStartingServer && (await $.clock.now()) >= until) await writeServerGraceUntil($, 0)
+}
+
 // Zatrzymuje serwer mowy i uruchamia go od nowa.
 export async function restartServer($: EngineInterface): Promise<boolean> {
+  await extendServerGrace($)
   await callServer($, '/shutdown', {})
   await $.clock.sleep(SERVER_RESTART_PAUSE_MS)
   return ensureServer($)

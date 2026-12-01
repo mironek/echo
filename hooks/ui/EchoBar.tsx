@@ -8,7 +8,7 @@ import { t } from '../i18n'
 import { setupText, stateText } from '../labels'
 import { openHelpPane, toggleSettingsPane } from '../panes'
 import { control, ensureServer, isVoiceSetupDone, startEcho } from '../server'
-import { applyUiLanguage, readIsActivated, readIsSettingsOpen, readSetup, readStatus } from '../state'
+import { applyUiLanguage, readIsActivated, readIsSettingsOpen, readServerGraceUntil, readSetup, readStatus } from '../state'
 import { styles } from '../styles'
 import { visualSize, visualSvg } from '../visualizer'
 import type { VisualizerKind } from '../visualizer'
@@ -24,13 +24,16 @@ function WaitingBar(ui: ElementTable) {
   )
 }
 
-// Pasek bez serwera:postęp pierwszej instalacji albo przycisk „Uruchom”.
-function OfflineBar(ui: ElementTable, $: EngineInterface, progress: EchoSetup) {
+// Pasek bez serwera: postęp pierwszej instalacji, „uruchamiam…” przez pierwsze sekundy po starcie
+// albo restarcie (serwer zwykle wstaje sam), a dopiero potem przycisk „Uruchom”.
+function OfflineBar(ui: ElementTable, $: EngineInterface, progress: EchoSetup, isWaitingForServer: boolean) {
   const { Box, Button, Text } = ui
-  const isBusy = progress.phase === 'checking' || progress.phase === 'installing' || progress.phase === 'starting'
+  const isInstalling = progress.phase === 'checking' || progress.phase === 'installing' || progress.phase === 'starting'
+  const isWaiting = !isInstalling && progress.phase !== 'failed' && isWaitingForServer
+  const isBusy = isInstalling || isWaiting
   return (
     <Box {...styles.row}>
-      <Text dimColor>Echo: {setupText(progress)}</Text>
+      <Text dimColor>Echo: {isWaiting ? t('setup.startingServer') : setupText(progress)}</Text>
       {!isBusy && <Button key="start" label={t('bar.start')} onPress={() => void ensureServer($)} />}
     </Box>
   )
@@ -150,7 +153,7 @@ export async function renderEchoBar($: EngineInterface, ui: ElementTable) {
   // Stan uruchomienia jeszcze się wczytuje: nie zgadujemy (inaczej mignąłby ekran pierwszego uruchomienia)
   if (isActivated === null) return WaitingBar(ui)
   const s = await readStatus($)
-  if (s === null) return OfflineBar(ui, $, await readSetup($))
+  if (s === null) return OfflineBar(ui, $, await readSetup($), (await readServerGraceUntil($)) > 0)
   if (!isActivated) return OnboardingBar(ui, $, s)
   const isSettingsShown = await readIsSettingsOpen($)
   const { Box } = ui
