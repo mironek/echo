@@ -13,7 +13,7 @@ from .config import loadConfig, logMessage, logReading, preview
 from .cues import playCue
 from .envelope import envelopeOf
 from .languages import detectLanguage, hasVoiceForScript, languageOfVoice, scriptLanguage
-from .text import cleanMarkdown, splitIntoChunks
+from .text import buildSections, cleanMarkdown, splitIntoChunks
 from .voices import downloadState, installedVoices, modelOfVoice
 
 # Po zmianie tempa zdanie wznawia się trochę wcześniej, żeby nie zgubić kontekstu.
@@ -28,6 +28,7 @@ class Speaker:
         self.lock = threading.RLock()
         self.voices = {}
         self.chunks = []
+        self.chunkKeys = []
         self.index = 0
         self.state = "idle"
         self.generation = 0
@@ -62,11 +63,14 @@ class Speaker:
         self.turnText = "\n\n".join(self.turnMessages)
         self.detected, self.voiceKey = self.pickVoice(cleanMarkdown(self.turnText), loadConfig())
         self.chunks = []
+        self.chunkKeys = []
         self.messageStarts = set()
         if self.voiceKey:
             for message in self.turnMessages:
                 self.messageStarts.add(len(self.chunks))
-                self.chunks.extend(splitIntoChunks(self.spokenText(message)))
+                for section, keys in buildSections(message, self.spokenText):
+                    self.chunks.append(section)
+                    self.chunkKeys.append(keys)
 
     def spokenText(self, text):
         """Tekst wiadomości do czytania: bez Markdownu, ścieżki plików i linki w trybach z ustawień, w języku głosu."""
@@ -79,6 +83,12 @@ class Speaker:
             config.get("announceLinks", True),
             config.get("englishPronunciation", True),
         )
+
+    def readingKeys(self):
+        """Klucze bloków Markdownu czytanej sekcji (dla wskaźnika w odpowiedzi); None, gdy nic nie jest czytane."""
+        if self.state not in ("speaking", "paused") or not (0 <= self.index < len(self.chunkKeys)):
+            return None
+        return self.chunkKeys[self.index] or None
 
     def changeReadingRules(self):
         """Nowy tryb czytania ścieżek albo linków: sekcje są budowane na nowo (ich liczba się nie zmienia, więc pozycja zostaje)."""
@@ -116,6 +126,7 @@ class Speaker:
             self.isTurnActive = False
             self.turnText = ""
             self.chunks = []
+            self.chunkKeys = []
             self.messageStarts = set()
             self.index = 0
 
@@ -136,6 +147,7 @@ class Speaker:
             self.finalStart = 0
             self.messageStarts = set()
             self.chunks = []
+            self.chunkKeys = []
             self.index = 0
             self.state = "idle"
             self.error = None
@@ -172,8 +184,10 @@ class Speaker:
                 return
             firstNew = len(self.chunks)
             self.messageStarts.add(firstNew)
-            newChunks = splitIntoChunks(self.spokenText(text))
+            sections = buildSections(text, self.spokenText)
+            newChunks = [section for section, _ in sections]
             self.chunks.extend(newChunks)
+            self.chunkKeys.extend(keys for _, keys in sections)
             if isLive and self.state == "idle":
                 action = "reading now (live)"
             elif isLive:

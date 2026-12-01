@@ -4,14 +4,14 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import type { EchoCatalogGroup, EchoSetup, EchoStatus } from '../types'
+import type { EchoCatalogGroup, EchoReadingMarker, EchoSetup, EchoStatus } from '../types'
 import { DEFAULT_UI_LANGUAGE, useUiLanguage } from './i18n'
 
 // Klucz w $.store (trwa między sesjami), pod którym leży wybrany język interfejsu.
 const UI_LANGUAGE_STORE_KEY = 'uiLanguage'
 
 // Ostatni stan serwera mowy; null, gdy serwer nie odpowiada.
-const status = atom({ plugin: 'echo', key: 'status' } as const, null, { shape: 'status-9' })
+const status = atom({ plugin: 'echo', key: 'status' } as const, null, { shape: 'status-10' })
 // Katalog języków i głosów do panelu języków.
 const catalog = atom({ plugin: 'echo', key: 'catalog' } as const, [], { shape: 'catalog-3' })
 // Kod języka rozwiniętego w panelu języków ('' = żaden).
@@ -28,6 +28,8 @@ const setup = atom(
 )
 // Do kiedy (ms) pasek czeka na serwer po starcie albo restarcie, zamiast pokazywać „Uruchom” (0 = nie czeka).
 const serverGraceUntil = atom({ plugin: 'echo', key: 'serverGraceUntil' } as const, 0)
+// Wskaźnik czytania w odpowiedziach; zmienia się tylko przy zmianie sekcji, więc wiadomości nie przerysowują się co chwilę.
+const readingMarker = atom({ plugin: 'echo', key: 'readingMarker' } as const, null, { shape: 'marker-4' })
 // Język interfejsu Echo (kod ISO); domyślnie angielski.
 const uiLanguage = atom({ plugin: 'echo', key: 'uiLanguage' } as const, DEFAULT_UI_LANGUAGE)
 // Czy użytkownik uruchomił Echo („Uruchom Echo” po pierwszej instalacji); trwa między sesjami ($.store).
@@ -39,6 +41,11 @@ const ACTIVATED_STORE_KEY = 'activated'
 // #region Odczyt (podczas rysowania)
 export async function readStatus($: EngineInterface): Promise<EchoStatus | null> {
   return read($, status)
+}
+
+// Wskaźnik czytania (null = żadna odpowiedź nie jest oznaczona).
+export async function readReadingMarker($: EngineInterface): Promise<EchoReadingMarker | null> {
+  return read($, readingMarker)
 }
 
 // Czas (ms), do którego pasek czeka na serwer zamiast pokazywać „Uruchom”.
@@ -99,6 +106,11 @@ export async function toggleExpandedModel($: EngineInterface, model: string): Pr
 // Zapisuje, czy panel ustawień jest otwarty (podświetla ⚙ na pasku).
 export async function writeSettingsOpen($: EngineInterface, isOpen: boolean): Promise<void> {
   await update($, isSettingsOpen, () => isOpen)
+}
+
+// Zapisuje wskaźnik czytania (przerysowuje odpowiedzi, które go czytają).
+export async function writeReadingMarker($: EngineInterface, value: EchoReadingMarker | null): Promise<void> {
+  await update($, readingMarker, () => value)
 }
 
 // Ustawia czas oczekiwania na serwer (0 = koniec czekania, pasek pokazuje „Uruchom”).

@@ -13,5 +13,6 @@
   "linkReading": "descriptive",
   "announceLinks": true,
   "englishPronunciation": true,
+  "readingIndicator": "italic",
   "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"]
 }

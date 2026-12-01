@@ -1,5 +1,5 @@
 // Panel ustawień (⚙) obok czatu jako tabela: interfejs, głos („+ Dodaj głos” do panelu języków) i lektor, wymowa angielska,
-// ścieżki plików, linki, dźwięki, wizualizacja, pamięć.
+// ścieżki plików, linki, dźwięki, wizualizacja, wskaźnik czytania, pamięć.
 // Panel przewija się sam, więc pasek nad polem wpisywania zostaje zawsze widoczny.
 
 import type { ElementTable, EngineInterface, RenderChildren } from 'claude-code'
@@ -10,9 +10,11 @@ import {
   DEFAULT_LINK_READING,
   DEFAULT_MARK,
   DEFAULT_PATH_READING,
+  DEFAULT_READING_INDICATOR,
   LINK_READING_MODES,
   MEMORY_DAYS_OPTIONS,
   PATH_READING_MODES,
+  READING_INDICATORS,
   SETTINGS_LABEL_GAP,
   VISUAL_COLORS,
 } from '../config'
@@ -124,6 +126,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
     sounds: t('settings.sounds'),
     visualizer: t('settings.visualizer'),
     color: t('settings.visualizerColor'),
+    indicator: t('settings.readingIndicator'),
     memory: t('settings.memory'),
   }
   const labelWidth = Math.max(...Object.values(labels).map(label => label.length)) + SETTINGS_LABEL_GAP
@@ -222,6 +225,14 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
             onSelect={value => void control($, '/config', { visualizerColor: value })}
           />,
         ])}
+      {SettingsRow(ui, 'indicator-row', labels.indicator, labelWidth, [
+        <Select
+          key="reading-indicator"
+          options={READING_INDICATORS.map(kind => ({ value: kind, label: t(`readingIndicator.${kind}`) }))}
+          value={READING_INDICATORS.includes(s.readingIndicator as never) ? s.readingIndicator : DEFAULT_READING_INDICATOR}
+          onSelect={value => void control($, '/config', { readingIndicator: value })}
+        />,
+      ])}
       {SettingsRow(ui, 'memory-row', labels.memory, labelWidth, [
         <Select
           key="memory"

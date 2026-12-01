@@ -73,6 +73,21 @@ export const ACTION_EXTRA_WIDTH = 4
 export const MAX_SPEAKERS_SHOWN = 30
 // Opcje pamięci odpowiedzi każdego czatu, w dniach (0 = nie zapisywać na dysku).
 export const MEMORY_DAYS_OPTIONS = [0, 7, 30, 90]
+// Wskaźnik czytanego fragmentu w odpowiedzi (lista w ustawieniach): wyłączony, kursywa, linie nad i pod fragmentem
+// albo strzałka na początku fragmentu. Wszystkie rysuje sam Claude Code (zmieniony tekst wiadomości).
+export const READING_INDICATORS = ['off', 'italic', 'lines', 'arrow'] as const
+// Tryb „Kolor” (czytany fragment zabarwiony w stronę koloru wizualizacji, ui/ReadingMessage.tsx) - wyłączony, nie ma go na liście.
+// Na przyszłość: działa, ale wiadomość rysuje wtedy Echo, a API modów nie pozwala wyrównać rozmiaru czcionki do
+// odpowiedzi Claude Code (Markdown nie ma rozmiaru, a Claude Code wyświetla tylko jeden swój rysunek na wiadomość),
+// więc przy starcie czytania tekst się zmniejsza. Gdy API da kolor/rozmiar fragmentu albo kilka rysunków na wiadomość:
+// włączyć tutaj, dopisać 'color' do READING_INDICATORS i przywrócić opis w README (klucz readingIndicator.color jest w locales).
+export const READING_COLOR_ENABLED = false
+export const DEFAULT_READING_INDICATOR = 'italic'
+// Strzałka wskaźnika wstawiana na początku czytanego fragmentu (duży trójkąt, ok. dwa razy większy od „▸”).
+export const READING_ARROW = '▶'
+// Tryb „Kolor”: zwykły kolor tekstu (ciemny motyw) i udział koloru wizualizacji w zabarwieniu (0-1).
+export const READING_BASE_TEXT_COLOR = '#E8E8E8'
+export const READING_TINT = 0.25
 // Odstęp (w znakach) za najdłuższą nazwą w lewej kolumnie tabeli ustawień.
 export const SETTINGS_LABEL_GAP = 2
 // Tryby czytania ścieżek plików (serwer: spokenpaths.py): dosłownie, opisowo (dysk, foldery, plik), tylko nazwa pliku.

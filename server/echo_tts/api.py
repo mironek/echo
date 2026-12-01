@@ -97,6 +97,8 @@ def statusPayload(server, sessionId):
         "linkReading": config.get("linkReading", "descriptive"),
         "announceLinks": config.get("announceLinks", True),
         "englishPronunciation": config.get("englishPronunciation", True),
+        "readingIndicator": config.get("readingIndicator", "italic"),
+        "reading": speaker.readingKeys() if isLoaded else None,
         "index": speaker.index if isLoaded else 0,
         "total": len(speaker.chunks) if isLoaded else sectionCount(saved["messages"]),
         "detected": speaker.detected,

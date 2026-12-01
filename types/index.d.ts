@@ -22,6 +22,9 @@ export type EchoStatus = {
   linkReading: string
   announceLinks: boolean
   englishPronunciation: boolean
+  readingIndicator: string
+  // Klucze bloków Markdownu czytanej sekcji (początki tekstu); null, gdy nic nie jest czytane.
+  reading: string[] | null
   index: number
   total: number
   detected: string | null
@@ -81,6 +84,9 @@ export type EchoSetup = {
   params: Record<string, string>
 }
 
+// Wskaźnik czytania w odpowiedzi: klucze czytanych bloków, rodzaj i zabarwienie tekstu (hex, tryb „Kolor”).
+export type EchoReadingMarker = { keys: string[]; mode: 'italic' | 'lines' | 'color' | 'arrow'; tint: string }
+
 declare module 'claude-code' {
   interface PluginState {
     echo: {
@@ -93,6 +99,7 @@ declare module 'claude-code' {
       uiLanguage: string
       isActivated: Shaped<boolean | null>
       serverGraceUntil: number
+      readingMarker: Shaped<EchoReadingMarker | null>
     }
   }
 }
