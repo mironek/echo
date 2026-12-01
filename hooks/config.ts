@@ -16,6 +16,8 @@ export const SERVER_START_GRACE_MS = 30000
 export const PIP_INSTALL_TIMEOUT_MS = 600000
 export const VENV_CREATE_TIMEOUT_MS = 120000
 export const MIN_PYTHON_VERSION = '3.9'
+// Limit jednego polecenia `claude plugin ...` przy aktualizacji (pobranie repozytorium marketplace'u).
+export const UPDATE_TIMEOUT_MS = 180000
 
 // #endregion
 

@@ -8,6 +8,7 @@ import type { MessageKey } from './locales/en'
 import { openHelpPane, openLanguagesPane } from './panes'
 import { control, ensureServer, restartServer } from './server'
 import { applyUiLanguage, writeUiLanguage } from './state'
+import { updateEcho } from './update'
 
 export const COMMAND_NAME = 'echo'
 
@@ -21,6 +22,7 @@ const ACTIONS: { id: string; route: string | null }[] = [
   { id: 'replay', route: '/replay' },
   { id: 'languages', route: null },
   { id: 'restart', route: null },
+  { id: 'update', route: null },
   { id: 'help', route: null },
 ]
 
@@ -75,6 +77,9 @@ export async function runEchoCommand($: EngineInterface, args: string): Promise<
   }
   if (action.id === 'restart') {
     return (await restartServer($)) ? t('command.restarted') : t('command.restartFailed')
+  }
+  if (action.id === 'update') {
+    return (await updateEcho($)).message
   }
   await ensureServer($)
   await control($, action.route ?? '/status')

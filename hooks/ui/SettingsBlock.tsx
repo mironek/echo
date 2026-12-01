@@ -1,4 +1,4 @@
-// Panel ustawień (⚙) obok czatu jako tabela w grupach. Ogólne: interfejs. Czytanie: głos („+ Dodaj głos” do panelu
+// Panel ustawień (⚙) obok czatu jako tabela w grupach. Ogólne: interfejs, wersja z przyciskiem aktualizacji. Czytanie: głos („+ Dodaj głos” do panelu
 // języków), lektor, tempo, tryb czytania, wskaźnik czytania, wymowa angielska, ścieżki, linki, pamięć.
 // Pozostałe: dźwięki, wizualizacja, kolor.
 // Panel przewija się sam, więc pasek nad polem wpisywania zostaje zawsze widoczny.
@@ -38,7 +38,9 @@ import {
 import { switchToLanguagesPane } from '../panes'
 import { callServer, clearMemory, control } from '../server'
 import type { MessageKey } from '../locales/en'
+import { pluginEnv } from '../setup'
 import { applyUiLanguage, readStatus } from '../state'
+import { updateEchoFromButton } from '../update'
 import { styles } from '../styles'
 import { VISUALIZER_KINDS } from '../visualizer'
 
@@ -139,8 +141,8 @@ function SettingsHeader(ui: ElementTable, key: string, title: string) {
 }
 
 // Rysuje panel ustawień jako tabelę w grupach (Ogólne, Czytanie, Pozostałe): nazwa po lewej, wybór po prawej.
-export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
-  const { Box, Button, Select } = ui
+export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatus, version: string) {
+  const { Box, Button, Select, Text } = ui
   const fixedVoice = s.language !== 'auto' ? currentVoiceOf(s, s.language) : undefined
   const fixedModel = fixedVoice ? modelOf(fixedVoice) : undefined
   const speakers = fixedModel ? speakersOf(s, fixedModel) : []
@@ -163,6 +165,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
     color: t('settings.visualizerColor'),
     indicator: t('settings.readingIndicator'),
     memory: t('settings.memory'),
+    version: t('settings.version'),
   }
   const labelWidth = Math.max(...Object.values(labels).map(label => label.length)) + SETTINGS_LABEL_GAP
 
@@ -176,6 +179,11 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
           value={uiLanguage()}
           onSelect={code => void changeUiLanguage($, code)}
         />,
+      ])}
+      {/* Wersja i ręczna aktualizacja (odświeżenie marketplace'u + aktualizacja wtyczki przez CLI). */}
+      {SettingsRow(ui, 'version-row', labels.version, labelWidth, [
+        <Text key="version-number">{version}</Text>,
+        <Button key="update" label={t('settings.checkUpdates')} onPress={() => void updateEchoFromButton($)} />,
       ])}
       {SettingsHeader(ui, 'reading-header', t('settings.groupReading'))}
       {SettingsRow(ui, 'voice-row', labels.voice, labelWidth, [
@@ -312,5 +320,6 @@ export async function renderSettingsPane($: EngineInterface, ui: ElementTable) {
   await applyUiLanguage($)
   const s = await readStatus($)
   if (s === null) return <Text dimColor>{t('languages.serverDown')}</Text>
-  return SettingsBlock(ui, $, s)
+  const { version } = await pluginEnv($)
+  return SettingsBlock(ui, $, s, version)
 }

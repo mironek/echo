@@ -46,6 +46,21 @@ In the desktop app: **+** next to the message box → **Plugins** → **Add mark
 
 **Right after installing:** if the Echo bar does not appear on its own, type `/reload-plugins` in the message box (or start a new chat) - Claude Code loads new plugins only then.
 
+### Updating
+
+Claude Code does not update plugins from third-party marketplaces on its own - background auto-update is off by default and only you can turn it on. Ways to get a new version of Echo:
+
+- **From Echo:** the **Check for updates** button in Echo settings (⚙, *General* group) or `/echo update`. Echo refreshes its marketplace and updates itself with the `claude` command, then asks you to type `/reload-plugins`.
+- **Automatically:** type `/plugin`, open the **Marketplaces** tab, select `echo` and turn auto-update on. Claude Code then checks for new versions in the background.
+- **From the command line:**
+
+```
+claude plugin marketplace update echo
+claude plugin update echo@echo
+```
+
+If the **Update** button in the plugin list stays inactive, the marketplace has not been refreshed yet - Claude Code still sees the old version. Refresh the marketplace first (any of the ways above).
+
 ### What Echo changes in Claude Code
 
 When you install a plugin, Claude Code warns that plugins can change how it works - so here is exactly what Echo does. Echo only reads Claude's visible replies to speak them on your computer and passes every reply on unchanged; the one thing it adds is a single sentence in Claude's instructions asking it to write messages meant for you as visible text, so they can be read aloud.
@@ -235,6 +250,7 @@ Type them in the message box. The words work in English and in the interface lan
 | `/echo replay` | Reads the last answer again |
 | `/echo languages` | Opens the languages pane |
 | `/echo restart` | Restarts the speech server (if something gets stuck) |
+| `/echo update` | Refreshes the marketplace and updates Echo to the latest version |
 | `/echo help` | This help |
 
 ## Files

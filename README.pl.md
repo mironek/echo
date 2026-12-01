@@ -46,6 +46,21 @@ W aplikacji desktopowej: **+** obok pola wiadomości → **Plugins** → **Add m
 
 **Zaraz po instalacji:** jeśli pasek Echo nie pojawi się sam, wpisz w polu wiadomości `/reload-plugins` (albo otwórz nowy czat) - dopiero wtedy Claude Code wczytuje nowe wtyczki.
 
+### Aktualizacja
+
+Claude Code nie aktualizuje sam wtyczek z marketplace'ów spoza Anthropic - automatyczna aktualizacja jest domyślnie wyłączona i tylko Ty możesz ją włączyć. Sposoby na nową wersję Echo:
+
+- **Z Echo:** przycisk **Sprawdź aktualizacje** w ustawieniach Echo (⚙, grupa *Ogólne*) albo `/echo aktualizuj`. Echo odświeża swój marketplace i aktualizuje się poleceniem `claude`, a potem prosi o wpisanie `/reload-plugins`.
+- **Automatycznie:** wpisz `/plugin`, otwórz zakładkę **Marketplaces**, wybierz `echo` i włącz auto-update. Claude Code będzie wtedy sprawdzać nowe wersje w tle.
+- **Z wiersza poleceń:**
+
+```
+claude plugin marketplace update echo
+claude plugin update echo@echo
+```
+
+Jeśli przycisk **Update** na liście wtyczek jest nieaktywny, marketplace nie został jeszcze odświeżony - Claude Code widzi wciąż starą wersję. Najpierw odśwież marketplace (którymkolwiek sposobem wyżej).
+
 ### Co Echo zmienia w Claude Code
 
 Przy instalacji wtyczki Claude Code ostrzega, że wtyczki mogą zmieniać jego działanie - dlatego wyjaśniamy dokładnie, co robi Echo. Echo tylko czyta widoczne odpowiedzi Claude'a, żeby wypowiedzieć je na Twoim komputerze, i przekazuje każdą odpowiedź dalej bez zmian; jedyne, co dodaje, to jedno zdanie w instrukcjach Claude'a z prośbą, żeby wiadomości dla Ciebie pisał zwykłym, widocznym tekstem - wtedy da się je przeczytać na głos.
@@ -228,6 +243,7 @@ Wpisz w polu wiadomości. Słowa działają po angielsku i w języku interfejsu 
 | `/echo stop` | Stop |
 | `/echo powtorz` | Powtórzenie ostatniej odpowiedzi |
 | `/echo restart` | Restart serwera mowy (gdy coś się zawiesi) |
+| `/echo aktualizuj` | Odświeża marketplace i aktualizuje Echo do najnowszej wersji |
 | `/echo pomoc` | Ta pomoc |
 
 ## Pliki
