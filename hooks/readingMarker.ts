@@ -10,25 +10,59 @@ import { visualColor } from './visualizer'
 // Jeden blok Markdownu wiadomości z jego położeniem w tekście.
 export type MarkdownBlock = { start: number; text: string }
 
-// Dzieli Markdown na bloki po pustych liniach; blok kodu ``` zostaje w całości (jak splitBlocks na serwerze).
+// Linie, od których zaczyna się nowy blok (te same wzorce co w server/echo_tts/text.py).
+const HEADING_LINE = /^\s{0,3}#{1,6}\s/
+const LIST_ITEM_LINE = /^\s*(?:[-*+]|\d+[.)])\s+/
+const TABLE_ROW_LINE = /^\s*\|/
+const TABLE_SEPARATOR_LINE = /^\s*\|?[\s:|]*-[\s:|-]*$/
+
+// Dzieli Markdown na bloki: akapity (po pustych liniach), każdy nagłówek, każdy punkt listy (także zagnieżdżony)
+// i każdy wiersz tabeli (separator zostaje przy nagłówku tabeli); blok kodu ``` w całości i osobno
+// (jak splitBlocks na serwerze).
 export function splitBlocks(markdown: string): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = []
   let current: string[] = []
   let currentStart = 0
   let isInFence = false
   let offset = 0
-  for (const line of markdown.split('\n')) {
-    if (line.trim() === '' && !isInFence) {
-      if (current.length > 0) blocks.push({ start: currentStart, text: current.join('\n') })
-      current = []
-    } else {
-      if (current.length === 0) currentStart = offset
-      current.push(line)
-      if (line.trim().startsWith('```')) isInFence = !isInFence
-    }
-    offset += line.length + 1
+  const flush = () => {
+    if (current.length > 0) blocks.push({ start: currentStart, text: current.join('\n') })
+    current = []
   }
-  if (current.length > 0) blocks.push({ start: currentStart, text: current.join('\n') })
+  const append = (line: string, lineStart: number) => {
+    if (current.length === 0) currentStart = lineStart
+    current.push(line)
+  }
+  for (const line of markdown.split('\n')) {
+    const lineStart = offset
+    offset += line.length + 1
+    if (isInFence) {
+      append(line, lineStart)
+      if (line.trim().startsWith('```')) {
+        isInFence = false
+        flush()
+      }
+      continue
+    }
+    if (line.trim() === '') {
+      flush()
+      continue
+    }
+    const isTableBlock = current.length > 0 && TABLE_ROW_LINE.test(current[0] ?? '')
+    if (HEADING_LINE.test(line)) {
+      flush()
+      blocks.push({ start: lineStart, text: line })
+      continue
+    }
+    if (isTableBlock && TABLE_SEPARATOR_LINE.test(line) && line.includes('|')) {
+      append(line, lineStart)
+      continue
+    }
+    if (LIST_ITEM_LINE.test(line) || TABLE_ROW_LINE.test(line) || isTableBlock) flush()
+    append(line, lineStart)
+    if (line.trim().startsWith('```')) isInFence = true
+  }
+  flush()
   return blocks
 }
 
@@ -111,13 +145,39 @@ function arrowText(markdown: string): string {
   return `${markdown.slice(0, prefix.length)}${READING_ARROW} ${markdown.slice(prefix.length)}`
 }
 
-// Fragment między liniami poziomymi Markdownu (puste linie wokół, żeby `---` nie zrobiło z tekstu nagłówka).
-function linesText(markdown: string): string {
-  return `---\n\n${markdown}\n\n---`
+// Wiersz tabeli ze strzałką w pierwszej komórce (przed „|” rozbiłaby tabelę).
+function tableArrowText(markdown: string): string {
+  return markdown.replace(/^(\s*\|\s*)/, `$1${READING_ARROW} `)
 }
 
-// Fragment oznaczony w wybranym trybie (kolor rysuje Echo, więc tekst zostaje bez zmian).
+// Wiersze tabeli w kursywie: treść każdej niepustej komórki (wiersz separatora bez zmian).
+function tableItalicText(markdown: string): string {
+  return markdown
+    .split('\n')
+    .map(line =>
+      TABLE_SEPARATOR_LINE.test(line)
+        ? line
+        : line.replace(/\|([^|]+)(?=\|)/g, (cell, content: string) =>
+            content.trim() === '' ? cell : `| *${content.trim()}* `,
+          ),
+    )
+    .join('\n')
+}
+
+// Fragment między liniami poziomymi Markdownu. Puste linie z obu stron każdej kreski, bo bloki (np. punkty listy)
+// mogą stać tuż pod sobą, a `---` zaraz pod tekstem zrobiłoby z niego nagłówek.
+function linesText(markdown: string): string {
+  return `\n\n---\n\n${markdown}\n\n---\n\n`
+}
+
+// Fragment oznaczony w wybranym trybie (kolor rysuje Echo, więc tekst zostaje bez zmian). W tabeli linie poziome
+// rozbiłyby tabelę, więc zamiast nich jest strzałka.
 function markedText(fragment: string, mode: EchoReadingMarker['mode']): string {
+  if (TABLE_ROW_LINE.test(fragment)) {
+    if (mode === 'italic') return tableItalicText(fragment)
+    if (mode === 'lines' || mode === 'arrow') return tableArrowText(fragment)
+    return fragment
+  }
   if (mode === 'italic') return italicText(fragment)
   if (mode === 'lines') return linesText(fragment)
   if (mode === 'arrow') return arrowText(fragment)
@@ -128,9 +188,14 @@ function markedText(fragment: string, mode: EchoReadingMarker['mode']): string {
 export function markerPlan(marker: EchoReadingMarker | null, text: string): MarkerPlan | null {
   if (marker === null) return null
   const blocks = splitBlocks(text)
-  const marked = blocks.filter(block => isMarkedBlock(block.text, marker.keys))
-  const first = marked[0]
-  const last = marked[marked.length - 1]
+  // Pierwszy pasujący blok i kolejne pasujące tuż za nim (przy krótkich blokach ten sam początek, np. „- OK”,
+  // może się powtórzyć dalej w tekście - wtedy nie zaznaczamy wszystkiego pomiędzy).
+  const firstIndex = blocks.findIndex(block => isMarkedBlock(block.text, marker.keys))
+  if (firstIndex < 0) return null
+  let lastIndex = firstIndex
+  while (lastIndex + 1 < blocks.length && isMarkedBlock(blocks[lastIndex + 1]?.text ?? '', marker.keys)) lastIndex++
+  const first = blocks[firstIndex]
+  const last = blocks[lastIndex]
   if (first === undefined || last === undefined) return null
   const end = last.start + last.text.length
   const fragment = text.slice(first.start, end)

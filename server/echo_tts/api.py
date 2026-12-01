@@ -12,7 +12,7 @@ from .config import EDITABLE_KEYS, loadConfig, logReading, saveConfig
 from .cues import DEFAULT_CUE_PACK, packList, playCue
 from .languages import languageName, languageOfVoice
 from .speaker import Speaker
-from .text import cleanMarkdown, splitIntoChunks
+from .text import buildSections, cleanMarkdown
 from .voices import (
     catalogForUi, defaultVoiceOf, downloadState, installedVoices, loadCatalog, modelOfVoice, onVoiceInstalled, queueDownload,
     removeModel,
@@ -69,7 +69,7 @@ def sectionCount(messages):
     if key not in sectionCountCache:
         if len(sectionCountCache) > 200:
             sectionCountCache.clear()
-        sectionCountCache[key] = sum(len(splitIntoChunks(cleanMarkdown(m))) for m in messages)
+        sectionCountCache[key] = sum(len(buildSections(m, cleanMarkdown)) for m in messages)
     return sectionCountCache[key]
 
 

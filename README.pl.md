@@ -103,7 +103,7 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | `pathReading` | `"descriptive"` | Czytanie ścieżek plików: `literal` (dosłownie), `descriptive` (opisowo: dysk, foldery, nazwa pliku, bez `\`, `_` i `-`) albo `nameOnly` (tylko nazwa pliku) |
 | `linkReading` | `"descriptive"` | Czytanie linków: `literal` (adres dosłownie), `descriptive` (co to jest i gdzie, np. "repozytorium echo użytkownika mironek", "wideo na YouTube") albo `nameOnly` (samo co to jest, np. "repozytorium echo"); w dwóch ostatnich kody i identyfikatory nie są czytane. Klikalne linki (http/https, linki Markdown) zaczynają się od "link do", gdy włączone jest `announceLinks`; zwykły tekst typu `www.example.com` nigdy |
 | `announceLinks` | `true` | Zapowiedź "link do" przed klikalnymi linkami (`true`/`false`) |
-| `readingIndicator` | `"italic"` | Wskaźnik czytanej sekcji w odpowiedzi: `off` (wyłączony), `italic` (kursywa), `lines` (linia nad i pod sekcją) albo `arrow` ("▶" na początku sekcji) |
+| `readingIndicator` | `"arrow"` | Wskaźnik czytanej sekcji w odpowiedzi: `off` (wyłączony), `italic` (kursywa), `lines` (linia nad i pod sekcją) albo `arrow` ("▶" na początku sekcji) |
 | `englishPronunciation` | `true` | Angielskie słowa (kod, nazwy plików, opisy linków, angielskie zdania, częste angielskie słowa) czytane polskim głosem z angielską wymową (`true`/`false`; na razie tylko po polsku) |
 | `visualizerColor` | `"orange"` | Kolor wizualizacji: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` albo własny `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Głosy pobierane przy pierwszym uruchomieniu (klucze z katalogu Piper) |
@@ -145,7 +145,7 @@ Pasek nad polem wiadomości:
 
 Każde Twoje pytanie zaczyna od nowa: Echo przerywa czytanie, czyści poprzednią odpowiedź (licznik pokazuje 0/0, przyciski są nieaktywne) i czeka na wiadomości od Claude'a. Wiadomości, które trafiają do Claude'a w trakcie jego pracy (powiadomienia, przypomnienia systemowe, pytania dopisane do kolejki), nie czyszczą bieżącej odpowiedzi. Każda kolejna wiadomość Claude'a jest dzielona na **sekcje** i dopisywana na koniec kolejki do przeczytania; licznik rośnie na bieżąco.
 
-Sekcja to akapit. Krótkie akapity (np. nagłówki) łączą się z następnym, a bardzo długie dzielą się na zdania. Bloki kodu, adresy linków i formatowanie są pomijane. Wiadomości subagentów nie są czytane.
+Sekcja to jeden akapit, nagłówek, punkt listy (także zagnieżdżony) albo wiersz tabeli - każdy osobno, nawet bardzo krótki, więc łatwo przeskoczyć do wybranej linijki. Akapity dłuższe niż około cztery linie dzielą się między zdaniami na części o podobnej długości. Bloki kodu, adresy linków i formatowanie są pomijane. Wiadomości subagentów nie są czytane.
 
 ### Kiedy Echo czyta
 

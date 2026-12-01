@@ -93,7 +93,7 @@ export const READING_INDICATORS = ['off', 'italic', 'lines', 'arrow'] as const
 // więc przy starcie czytania tekst się zmniejsza. Gdy API da kolor/rozmiar fragmentu albo kilka rysunków na wiadomość:
 // włączyć tutaj, dopisać 'color' do READING_INDICATORS i przywrócić opis w README (klucz readingIndicator.color jest w locales).
 export const READING_COLOR_ENABLED = false
-export const DEFAULT_READING_INDICATOR = 'italic'
+export const DEFAULT_READING_INDICATOR = 'arrow'
 // Strzałka wskaźnika wstawiana na początku czytanego fragmentu (duży trójkąt, ok. dwa razy większy od „▸”).
 export const READING_ARROW = '▶'
 // Tryb „Kolor”: zwykły kolor tekstu (ciemny motyw) i udział koloru wizualizacji w zabarwieniu (0-1).

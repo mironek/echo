@@ -6,10 +6,9 @@ from .spokenlinks import hideLinks, markdownLink, restoreLinks
 from .spokenpaths import speakPaths
 from .spokenslashes import speakSlashes
 
-# Krótsze akapity (np. nagłówki) są doklejane do następnego.
-MIN_CHUNK_CHARS = 80
-# Dłuższe akapity są dzielone po zdaniach.
-MAX_CHUNK_CHARS = 1200
+# Każdy akapit, nagłówek, punkt listy i wiersz tabeli to osobna sekcja, niezależnie od długości. Dłuższe niż
+# MAX_CHUNK_CHARS (ok. 4 linie w oknie czatu) są dzielone po zdaniach na możliwie równe części.
+MAX_CHUNK_CHARS = 400
 # Długość klucza bloku (początek tekstu) wysyłanego do moda; mod porównuje początki swoich bloków.
 BLOCK_KEY_CHARS = 80
 
@@ -55,23 +54,51 @@ def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", annou
     return text.strip()
 
 
-def splitBlocks(markdown):
-    """Dzieli Markdown na bloki (akapity, listy, tabele) po pustych liniach; blok kodu ``` zostaje w całości.
+# Linie, od których zaczyna się nowy blok (te same wzorce co w hooks/readingMarker.ts).
+HEADING_LINE = re.compile(r"^\s{0,3}#{1,6}\s")
+LIST_ITEM_LINE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+TABLE_ROW_LINE = re.compile(r"^\s*\|")
+TABLE_SEPARATOR_LINE = re.compile(r"^\s*\|?[\s:|]*-[\s:|-]*$")
 
-    Ten sam podział robi mod (hooks/readingMarker.ts), żeby wskazać czytany akapit w odpowiedzi.
+
+def splitBlocks(markdown):
+    """Dzieli Markdown na bloki: akapity (po pustych liniach), każdy nagłówek, każdy punkt listy (także
+    zagnieżdżony) i każdy wiersz tabeli (wiersz separatora zostaje przy nagłówku tabeli); blok kodu ``` w całości.
+
+    Ten sam podział robi mod (hooks/readingMarker.ts), żeby wskazać czytany fragment w odpowiedzi.
     """
     blocks, current, isInFence = [], [], False
+
+    def flush():
+        """Zamyka bieżący blok."""
+        if current:
+            blocks.append("\n".join(current))
+            current.clear()
+
     for line in markdown.split("\n"):
-        if not line.strip() and not isInFence:
-            if current:
-                blocks.append("\n".join(current))
-                current = []
+        if isInFence:
+            current.append(line)
+            if line.strip().startswith("```"):
+                isInFence = False
+                flush()
             continue
+        if not line.strip():
+            flush()
+            continue
+        isTableBlock = bool(current) and bool(TABLE_ROW_LINE.match(current[0]))
+        if HEADING_LINE.match(line):
+            flush()
+            blocks.append(line)
+            continue
+        if isTableBlock and TABLE_SEPARATOR_LINE.match(line) and "|" in line:
+            current.append(line)
+            continue
+        if LIST_ITEM_LINE.match(line) or TABLE_ROW_LINE.match(line) or isTableBlock:
+            flush()
         current.append(line)
         if line.strip().startswith("```"):
-            isInFence = not isInFence
-    if current:
-        blocks.append("\n".join(current))
+            isInFence = True
+    flush()
     return blocks
 
 
@@ -93,30 +120,32 @@ def paragraphLines(paragraph):
     return " ".join(lines)
 
 
-def joinSections(paragraphs):
-    """Z akapitów (tekst, klucze bloków) robi sekcje: krótkie łączy z następnym, bardzo długie tnie po zdaniach."""
-    pieces = []
-    for paragraph, keys in paragraphs:
-        if len(paragraph) <= MAX_CHUNK_CHARS:
-            pieces.append((paragraph, keys))
-            continue
-        current = ""
-        for sentence in re.split(r"(?<=[.!?。！？…])\s+|(?<=[。！？])", paragraph):
-            if current and len(current) + len(sentence) > MAX_CHUNK_CHARS:
-                pieces.append((current, keys))
-                current = sentence
-            else:
-                current = (current + " " + sentence).strip()
-        if current:
-            pieces.append((current, keys))
-    sections = []
-    for piece, keys in pieces:
-        if sections and len(sections[-1][0]) < MIN_CHUNK_CHARS and len(sections[-1][0]) + len(piece) <= MAX_CHUNK_CHARS:
-            previous, previousKeys = sections[-1]
-            sections[-1] = (previous + " " + piece, previousKeys + [k for k in keys if k not in previousKeys])
+def splitLongParagraph(paragraph):
+    """Dzieli za długi akapit po zdaniach na tyle możliwie równych części, ile trzeba, żeby żadna nie przekroczyła
+    MAX_CHUNK_CHARS (np. 600 znaków → dwie po ok. 300, a nie 400 + 200). Zdanie dłuższe od limitu zostaje całe."""
+    if len(paragraph) <= MAX_CHUNK_CHARS:
+        return [paragraph]
+    sentences = [s for s in re.split(r"(?<=[.!?。！？…])\s+|(?<=[。！？])", paragraph) if s]
+    target = len(paragraph) / -(-len(paragraph) // MAX_CHUNK_CHARS)
+    parts, current = [], ""
+    for sentence in sentences:
+        candidate = (current + " " + sentence).strip()
+        # Cięcie przed zdaniem, gdy część przekroczyłaby limit albo bez tego zdania jest bliżej docelowej długości.
+        isCloserWithout = abs(len(current) - target) <= abs(len(candidate) - target)
+        if current and (len(candidate) > MAX_CHUNK_CHARS or isCloserWithout):
+            parts.append(current)
+            current = sentence
         else:
-            sections.append((piece, list(keys)))
-    return sections
+            current = candidate
+    if current:
+        parts.append(current)
+    return parts
+
+
+def joinSections(paragraphs):
+    """Z akapitów (tekst, klucze bloków) robi sekcje: każdy akapit osobno, za długie podzielone po zdaniach
+    (wszystkie części mają klucz tego samego bloku)."""
+    return [(part, list(keys)) for paragraph, keys in paragraphs for part in splitLongParagraph(paragraph)]
 
 
 def splitIntoChunks(text):

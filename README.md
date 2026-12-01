@@ -103,7 +103,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | `pathReading` | `"descriptive"` | How file paths are read: `literal` (as written), `descriptive` (drive, folders, file name, without `\`, `_` and `-`) or `nameOnly` (file name only) |
 | `linkReading` | `"descriptive"` | How web links are read: `literal` (the address as written), `descriptive` (what it is and where, e.g. "repository echo by mironek", "video on YouTube") or `nameOnly` (just what it is, e.g. "repository echo"); IDs and codes are never read in the last two. Clickable links (http/https, Markdown links) start with "link to" when `announceLinks` is on, plain text like `www.example.com` never does |
 | `announceLinks` | `true` | Say "link to" before clickable links (`true`/`false`) |
-| `readingIndicator` | `"italic"` | Marker of the section being read in the reply: `off`, `italic`, `lines` (a horizontal line above and below the section) or `arrow` ("▶" at the start of the section) |
+| `readingIndicator` | `"arrow"` | Marker of the section being read in the reply: `off`, `italic`, `lines` (a horizontal line above and below the section) or `arrow` ("▶" at the start of the section) |
 | `englishPronunciation` | `true` | Read English words (code, file names, link names, English sentences, common English words) with English pronunciation in a Polish voice (`true`/`false`; Polish only for now) |
 | `visualizerColor` | `"orange"` | Visualizer color: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` or your own `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Voices downloaded on first run (keys from the Piper catalog) |
@@ -145,7 +145,7 @@ The bar above the message box:
 
 Every question you send starts fresh: Echo stops reading, clears the previous answer (the counter shows 0/0, the buttons are inactive) and waits for Claude's messages. Messages delivered to Claude while it works (notifications, system reminders, queued questions) do not clear the current answer. Each of Claude's messages is split into **sections** and added to the end of the reading queue; the counter grows as they arrive.
 
-A section is a paragraph. Short paragraphs (such as headings) are joined with the next one, very long ones are split into sentences. Code blocks, link addresses and formatting are skipped. Subagent messages are not read.
+A section is one paragraph, heading, list item (nested ones too) or table row - each on its own, however short, so you can jump straight to the line you want. Paragraphs longer than about four lines are split between sentences into parts of similar length. Code blocks, link addresses and formatting are skipped. Subagent messages are not read.
 
 ### When Echo reads
 
