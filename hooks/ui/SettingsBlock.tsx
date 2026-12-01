@@ -1,11 +1,19 @@
-// Panel ustawień (⚙) obok czatu: głos i lektor, „+” do panelu języków, interfejs, dźwięki, wizualizacja, pamięć.
+// Panel ustawień (⚙) obok czatu: głos i lektor, „+” do panelu języków, interfejs, dźwięki, ścieżki plików i linki, wizualizacja, pamięć.
 // Panel przewija się sam, więc pasek nad polem wpisywania zostaje zawsze widoczny.
 
 import type { ElementTable, EngineInterface } from 'claude-code'
 
 import type { EchoStatus } from '../../types'
 import { changeUiLanguage } from '../commands'
-import { DEFAULT_MARK, MEMORY_DAYS_OPTIONS, VISUAL_COLORS } from '../config'
+import {
+  DEFAULT_LINK_READING,
+  DEFAULT_MARK,
+  DEFAULT_PATH_READING,
+  LINK_READING_MODES,
+  MEMORY_DAYS_OPTIONS,
+  PATH_READING_MODES,
+  VISUAL_COLORS,
+} from '../config'
 import { UI_LANGUAGES, t, tPlural, uiLanguage } from '../i18n'
 import { currentVoiceOf, languageLabel, modelLabel, modelOf, modelsOf, soundPackLabel, speakersOf, voiceLabel } from '../labels'
 import { switchToLanguagesPane } from '../panes'
@@ -120,6 +128,32 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
         value={s.soundCues ? s.soundPack : SOUNDS_OFF}
         onSelect={value => pickSounds($, value)}
       />
+      <Select
+        key="path-reading"
+        label={t('settings.pathReading')}
+        options={PATH_READING_MODES.map(mode => ({ value: mode, label: t(`pathReading.${mode}`) }))}
+        value={PATH_READING_MODES.includes(s.pathReading as never) ? s.pathReading : DEFAULT_PATH_READING}
+        onSelect={value => void control($, '/config', { pathReading: value })}
+      />
+      <Box key="link-row" {...styles.row}>
+        <Select
+          key="link-reading"
+          label={t('settings.linkReading')}
+          options={LINK_READING_MODES.map(mode => ({ value: mode, label: t(`linkReading.${mode}`) }))}
+          value={LINK_READING_MODES.includes(s.linkReading as never) ? s.linkReading : DEFAULT_LINK_READING}
+          onSelect={value => void control($, '/config', { linkReading: value })}
+        />
+        <Select
+          key="announce-links"
+          label={t('settings.announceLinks')}
+          options={[
+            { value: 'yes', label: t('settings.yes') },
+            { value: 'no', label: t('settings.no') },
+          ]}
+          value={s.announceLinks === false ? 'no' : 'yes'}
+          onSelect={value => void control($, '/config', { announceLinks: value === 'yes' })}
+        />
+      </Box>
       <Box key="visualizer-row" {...styles.row}>
         <Select
           key="visualizer"

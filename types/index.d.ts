@@ -18,6 +18,9 @@ export type EchoStatus = {
   visual: EchoVisual | null
   visualizer: string
   visualizerColor: string
+  pathReading: string
+  linkReading: string
+  announceLinks: boolean
   index: number
   total: number
   detected: string | null
@@ -88,6 +91,7 @@ declare module 'claude-code' {
       setup: Shaped<EchoSetup>
       uiLanguage: string
       isActivated: Shaped<boolean | null>
+      serverGraceUntil: number
     }
   }
 }
