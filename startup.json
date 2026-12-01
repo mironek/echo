@@ -12,5 +12,6 @@
   "pathReading": "descriptive",
   "linkReading": "descriptive",
   "announceLinks": true,
+  "englishPronunciation": true,
   "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"]
 }

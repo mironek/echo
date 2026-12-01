@@ -66,6 +66,8 @@ export const en = {
   'settings.announceLinks': 'Announce links',
   'settings.yes': 'Yes',
   'settings.no': 'No',
+  'settings.englishPronunciation': 'English pronunciation',
+  'settings.addVoice': 'Add voice',
   'color.orange': 'Orange',
   'color.white': 'White',
   'color.blue': 'Blue',

@@ -62,6 +62,8 @@ export const pl: Messages = {
   'settings.announceLinks': 'Rozpoznawaj hiperlink',
   'settings.yes': 'Tak',
   'settings.no': 'Nie',
+  'settings.englishPronunciation': 'Wymowa angielska',
+  'settings.addVoice': 'Dodaj głos',
   'color.orange': 'Pomarańczowy',
   'color.white': 'Biały',
   'color.blue': 'Niebieski',

@@ -21,6 +21,7 @@ export type EchoStatus = {
   pathReading: string
   linkReading: string
   announceLinks: boolean
+  englishPronunciation: boolean
   index: number
   total: number
   detected: string | null

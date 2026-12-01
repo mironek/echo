@@ -62,6 +62,8 @@ export const uk: Messages = {
   'settings.announceLinks': 'Оголошувати посилання',
   'settings.yes': 'Так',
   'settings.no': 'Ні',
+  'settings.englishPronunciation': 'Англійська вимова',
+  'settings.addVoice': 'Додати голос',
   'color.orange': 'Помаранчевий',
   'color.white': 'Білий',
   'color.blue': 'Синій',
