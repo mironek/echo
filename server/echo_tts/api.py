@@ -25,7 +25,7 @@ IDLE_EXIT_SECONDS = 4 * 3600
 # Co ile sekund sprzątać wygasłe odpowiedzi zapisanych sesji.
 PURGE_INTERVAL_SECONDS = 24 * 3600
 # Trasy sterowania przez użytkownika: przełączają serwer na sesję, z której przyszły (przerywając inną).
-USER_ROUTES = ("/play", "/toggle", "/next", "/prev", "/stop", "/replay", "/resume", "/speak")
+USER_ROUTES = ("/play", "/toggle", "/next", "/prev", "/goto", "/stop", "/replay", "/resume", "/speak")
 
 
 class EchoServer(ThreadingHTTPServer):
@@ -97,6 +97,10 @@ def statusPayload(server, sessionId):
         "linkReading": config.get("linkReading", "descriptive"),
         "announceLinks": config.get("announceLinks", True),
         "englishPronunciation": config.get("englishPronunciation", True),
+        "readingIndicator": config.get("readingIndicator", "italic"),
+        "reading": speaker.readingKeys() if isLoaded else None,
+        # Początki sekcji do listy na pasku (tylko załadowana sesja; inna ma same numery).
+        "sections": speaker.sectionPreviews() if isLoaded else [],
         "index": speaker.index if isLoaded else 0,
         "total": len(speaker.chunks) if isLoaded else sectionCount(saved["messages"]),
         "detected": speaker.detected,
@@ -248,6 +252,8 @@ class Handler(BaseHTTPRequestHandler):
             speaker.jump(1)
         elif route == "/prev":
             speaker.jump(-1)
+        elif route == "/goto":
+            speaker.goTo(int(body.get("index", -1)))
         elif route == "/stop":
             logReading("USER     stop")
             speaker.stop()

@@ -30,12 +30,19 @@ export const HELP_FILES_BY_LANGUAGE: Record<string, string> = { pl: 'README.pl.m
 // #endregion
 
 // #region Pasek
+// \uFE0E wymusza zwykły znak tekstowy zamiast szerszego emoji (⏹ ▶ ⏸ bywają rysowane jako emoji).
+export const PLAY_ICON = '▶\uFE0E'
+export const PAUSE_ICON = '⏸\uFE0E'
 export const PREV_ICON = '❮'
 export const NEXT_ICON = '❯'
-export const STOP_ICON = '⏹'
-// Stała szerokość miejsca na przycisk z jedną ikoną (❮ ❯ ⏹): ikona + margines przycisku.
+export const STOP_ICON = '⏹\uFE0E'
+export const SETTINGS_ICON = '⚙'
+export const HELP_ICON = '?'
+// Stała szerokość pola na przycisk z jedną ikoną (⏹ ▶ ❮ ❯ ⚙ ?): ikona + margines przycisku.
 export const ICON_BUTTON_WIDTH = 4
 export const COUNTER_DIGITS = 3
+// Znak na końcu przyciętego początku sekcji.
+export const PREVIEW_ELLIPSIS = '…'
 // Spacja niełamliwa: dopełnia licznik do stałej szerokości.
 export const PAD_SPACE = ' '
 // Miejsce na tekst stanu po prawej („czyta · Polski”); dłuższe teksty kończą się wielokropkiem.
@@ -45,11 +52,11 @@ export const STATUS_WIDTH = 18
 export const STATUS_MIN_WIDTH_WITH_VISUAL = 8
 // Ile pikseli CSS ma w przybliżeniu jeden znak (komórka) na pasku - do przeliczania szerokości obrazka.
 export const PX_PER_CELL = 8
-// Stała szerokość (w komórkach) miejsca na przycisk ▶/⏸, który stoi przy jego prawej krawędzi:
-// ikona + spacja (2) + „000/000” (7) + margines przycisku (3).
-export const PLAY_BUTTON_WIDTH = 12
-// Miejsce na listę trybu ponad najdłuższą nazwę trybu: strzałka listy i marginesy.
-export const MODE_SELECT_EXTRA_WIDTH = 6
+// Ile znaków początku sekcji pokazuje lista sekcji (między ❮ i ❯); 0 = same numery. Etykiety mają stałą szerokość,
+// a zamknięta lista pokazuje etykietę wybranej opcji (API nie ma osobnego tekstu), więc to też szerokość na pasku.
+export const SECTION_PREVIEW_CHARS = 12
+// Zapas miejsca na liście sekcji ponad długość etykiety (strzałka listy i margines).
+export const SECTION_SELECT_EXTRA_WIDTH = 3
 // Ikony panelu języków: pobierz (strzałka w dół z kreską), usuń, w trakcie pobierania.
 export const DOWNLOAD_ICON = '⤓'
 // Znacznik domyślnego głosu języka i jego kolor (pomarańczowy z logo Echo).
@@ -71,8 +78,28 @@ export const PENDING_ICON = '…'
 export const ACTION_EXTRA_WIDTH = 4
 // Ilu lektorów modelu pokazać po rozwinięciu (reszta jako „…i jeszcze N”).
 export const MAX_SPEAKERS_SHOWN = 30
+// Tryb czytania (ustawienia): Ręcznie (nic samo), Wynik (po zakończeniu pracy), Na żywo (na bieżąco).
+export const READING_MODES = ['manual', 'final', 'live'] as const
 // Opcje pamięci odpowiedzi każdego czatu, w dniach (0 = nie zapisywać na dysku).
 export const MEMORY_DAYS_OPTIONS = [0, 7, 30, 90]
+// Wskaźnik czytanego fragmentu w odpowiedzi (lista w ustawieniach): wyłączony, kursywa, linie nad i pod fragmentem
+// albo strzałka na początku fragmentu. Wszystkie rysuje sam Claude Code (zmieniony tekst wiadomości).
+export const READING_INDICATORS = ['off', 'italic', 'lines', 'arrow'] as const
+// Tryb „Kolor” (czytany fragment zabarwiony w stronę koloru wizualizacji, ui/ReadingMessage.tsx) - wyłączony, nie ma go na liście.
+// Na przyszłość: działa, ale wiadomość rysuje wtedy Echo, a API modów nie pozwala wyrównać rozmiaru czcionki do
+// odpowiedzi Claude Code (Markdown nie ma rozmiaru, a Claude Code wyświetla tylko jeden swój rysunek na wiadomość),
+// więc przy starcie czytania tekst się zmniejsza. Gdy API da kolor/rozmiar fragmentu albo kilka rysunków na wiadomość:
+// włączyć tutaj, dopisać 'color' do READING_INDICATORS i przywrócić opis w README (klucz readingIndicator.color jest w locales).
+export const READING_COLOR_ENABLED = false
+export const DEFAULT_READING_INDICATOR = 'italic'
+// Strzałka wskaźnika wstawiana na początku czytanego fragmentu (duży trójkąt, ok. dwa razy większy od „▸”).
+export const READING_ARROW = '▶'
+// Tryb „Kolor”: zwykły kolor tekstu (ciemny motyw) i udział koloru wizualizacji w zabarwieniu (0-1).
+export const READING_BASE_TEXT_COLOR = '#E8E8E8'
+export const READING_TINT = 0.25
+// Linia za nagłówkiem grupy ustawień: znak i długość (przycinana do szerokości panelu).
+export const SETTINGS_HEADER_RULE = '─'
+export const SETTINGS_HEADER_RULE_LENGTH = 200
 // Odstęp (w znakach) za najdłuższą nazwą w lewej kolumnie tabeli ustawień.
 export const SETTINGS_LABEL_GAP = 2
 // Tryby czytania ścieżek plików (serwer: spokenpaths.py): dosłownie, opisowo (dysk, foldery, plik), tylko nazwa pliku.

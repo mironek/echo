@@ -23,6 +23,7 @@ BUILT_IN = {
     "linkReading": "descriptive",
     "announceLinks": True,
     "englishPronunciation": True,
+    "readingIndicator": "italic",
     "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"],
 }
 
@@ -63,4 +64,5 @@ def defaultConfig(systemLanguage):
         "linkReading": startup.get("linkReading", "descriptive"),
         "announceLinks": bool(startup.get("announceLinks", True)),
         "englishPronunciation": bool(startup.get("englishPronunciation", True)),
+        "readingIndicator": startup.get("readingIndicator", "italic"),
     }

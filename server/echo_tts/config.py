@@ -16,7 +16,7 @@ LOG_PREVIEW_CHARS = 70
 # Klucze, które mod może zmienić przez /config (poza voiceForLanguage, które jest scalane).
 EDITABLE_KEYS = (
     "language", "speed", "muted", "autoRead", "liveRead", "soundCues", "soundPack", "fallbackLanguage", "historyDays",
-    "visualizer", "visualizerColor", "pathReading", "linkReading", "announceLinks", "englishPronunciation",
+    "visualizer", "visualizerColor", "pathReading", "linkReading", "announceLinks", "englishPronunciation", "readingIndicator",
 )
 
 

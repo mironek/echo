@@ -88,6 +88,7 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | `pathReading` | `"descriptive"` | Czytanie ścieżek plików: `literal` (dosłownie), `descriptive` (opisowo: dysk, foldery, nazwa pliku, bez `\`, `_` i `-`) albo `nameOnly` (tylko nazwa pliku) |
 | `linkReading` | `"descriptive"` | Czytanie linków: `literal` (adres dosłownie), `descriptive` (co to jest i gdzie, np. "repozytorium echo użytkownika mironek", "wideo na YouTube") albo `nameOnly` (samo co to jest, np. "repozytorium echo"); w dwóch ostatnich kody i identyfikatory nie są czytane. Klikalne linki (http/https, linki Markdown) zaczynają się od "link do", gdy włączone jest `announceLinks`; zwykły tekst typu `www.example.com` nigdy |
 | `announceLinks` | `true` | Zapowiedź "link do" przed klikalnymi linkami (`true`/`false`) |
+| `readingIndicator` | `"italic"` | Wskaźnik czytanej sekcji w odpowiedzi: `off` (wyłączony), `italic` (kursywa), `lines` (linia nad i pod sekcją) albo `arrow` ("▶" na początku sekcji) |
 | `englishPronunciation` | `true` | Angielskie słowa (kod, nazwy plików, opisy linków, angielskie zdania, częste angielskie słowa) czytane polskim głosem z angielską wymową (`true`/`false`; na razie tylko po polsku) |
 | `visualizerColor` | `"orange"` | Kolor wizualizacji: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` albo własny `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Głosy pobierane przy pierwszym uruchomieniu (klucze z katalogu Piper) |
@@ -112,16 +113,16 @@ Pasek nad polem wiadomości:
 
 | Element | Działanie |
 |---|---|
-| ▶ 3/12 / ⏸ 3/12 | Czyta bieżącą sekcję od jej początku / pauzuje ją; liczby to numer sekcji i liczba wszystkich sekcji |
-| ❮ i ❯ | Poprzednia i następna sekcja; w trakcie czytania od razu ją czytają. Na pierwszej i ostatniej sekcji są wyszarzone |
+| Lista sekcji (np. 3/12 i początek sekcji, tuż przed ❮ ❯) | Wybór sekcji: w trakcie czytania Echo od razu ją czyta, inaczej tylko ją wybiera (▶ zacznie od niej) |
+| ❮ i ❯ | Poprzednia i następna sekcja; w trakcie czytania od razu ją czytają. W trakcie czytania zatrzymują się na pierwszej i ostatniej sekcji; gdy czytanie jest zatrzymane, zawijają się (z pierwszej ❮ idzie na ostatnią, z ostatniej ❯ na pierwszą) |
+| ▶ / ⏸ | Czyta bieżącą sekcję od jej początku / pauzuje ją |
 | ⏹ | Zatrzymuje czytanie i wraca do pierwszej sekcji (wyszarzony, gdy nic nie jest czytane) |
-| Tempo (np. 1.0×) | Szybkość czytania, 0.8× - 2.0×; zmiana działa od razu, w trakcie czytania |
-| Tryb (Ręcznie / Wynik / Na żywo) | Kiedy Echo czyta samo - opis w „Kiedy Echo czyta” poniżej |
 | Status (po prawej, przed ⚙) | W trakcie czytania animowana wizualizacja mowy (Fala, Słupki albo Kropka - wybór w ⚙ → Wizualizacja); poza czytaniem szary tekst: pauza, gotowy, instalacja głosu |
-| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): Głos, Lektor, + (dodaj język), Interfejs, Dźwięki, Wizualizacja, Kolor, Pamięć |
+| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb czytania (Ręcznie / Wynik / Na żywo, opis w „Kiedy Echo czyta” poniżej), Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
 | Głos | **Auto** (rozpoznaje język odpowiedzi) albo konkretny język i głos, np. „Polski: Bass”; zmiana działa od razu |
-| Lektor | Pojawia się obok listy Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
-| + (obok Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
+| Lektor | Pojawia się pod listą Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
+| + Dodaj głos (pod Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
+| Tempo (np. 1.0×) | Szybkość czytania, 0.8× - 2.0×; zmiana działa od razu, w trakcie czytania |
 | Interfejs | Język paska, ustawień i komunikatów Echo |
 | ? | Otwiera tę pomoc |
 

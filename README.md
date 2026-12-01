@@ -88,6 +88,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | `pathReading` | `"descriptive"` | How file paths are read: `literal` (as written), `descriptive` (drive, folders, file name, without `\`, `_` and `-`) or `nameOnly` (file name only) |
 | `linkReading` | `"descriptive"` | How web links are read: `literal` (the address as written), `descriptive` (what it is and where, e.g. "repository echo by mironek", "video on YouTube") or `nameOnly` (just what it is, e.g. "repository echo"); IDs and codes are never read in the last two. Clickable links (http/https, Markdown links) start with "link to" when `announceLinks` is on, plain text like `www.example.com` never does |
 | `announceLinks` | `true` | Say "link to" before clickable links (`true`/`false`) |
+| `readingIndicator` | `"italic"` | Marker of the section being read in the reply: `off`, `italic`, `lines` (a horizontal line above and below the section) or `arrow` ("▶" at the start of the section) |
 | `englishPronunciation` | `true` | Read English words (code, file names, link names, English sentences, common English words) with English pronunciation in a Polish voice (`true`/`false`; Polish only for now) |
 | `visualizerColor` | `"orange"` | Visualizer color: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` or your own `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Voices downloaded on first run (keys from the Piper catalog) |
@@ -112,16 +113,16 @@ The bar above the message box:
 
 | Element | What it does |
 |---|---|
-| ▶ 3/12 / ⏸ 3/12 | Reads the current section from its start / pauses it; the numbers are the section number and the total number of sections |
-| ❮ and ❯ | Previous and next section; while reading, they read it right away. Dimmed on the first and last section |
+| Section list (e.g. 3/12 and the start of the section, right before ❮ ❯) | Picks a section: while reading, Echo reads it right away; otherwise it only selects it (▶ starts there) |
+| ❮ and ❯ | Previous and next section; while reading, they read it right away. While reading they stop at the first and last section; when stopped, they wrap around (from the first ❮ goes to the last, from the last ❯ to the first) |
+| ▶ / ⏸ | Reads the current section from its start / pauses it |
 | ⏹ | Stops reading and goes back to the first section (dimmed when nothing is being read) |
-| Speed (e.g. 1.0×) | Reading speed, 0.8× - 2.0×; the change applies immediately, even mid-sentence |
-| Mode (Manual / Final / Live) | When Echo reads on its own - see "When Echo reads" below |
 | Status (right, before ⚙) | While reading, an animated speech visualizer (Wave, Bars or Dot - choose in ⚙ → Visualizer); otherwise grey text: paused, ready, installing a voice |
-| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): Voice, Speaker, + (add a language), Interface, Sounds, Visualizer, Color, Memory |
+| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface; **Reading**: Voice, + Add voice, Speaker, Speed, Reading mode (Manual / Final / Live, see "When Echo reads" below), Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
 | Voice | **Auto** (detects the language of the reply) or a specific language and voice, for example "Polish: Bass"; the change applies immediately |
-| Speaker | Appears next to Voice when the chosen model has several speakers (for example Semaine: Obadiah, Poppy…) |
-| + (next to Voice) | Switches to the languages pane (the settings pane closes; reopen it with ⚙) |
+| Speaker | Appears under Voice when the chosen model has several speakers (for example Semaine: Obadiah, Poppy…) |
+| + Add voice (under Voice) | Switches to the languages pane (the settings pane closes; reopen it with ⚙) |
+| Speed (e.g. 1.0×) | Reading speed, 0.8× - 2.0×; the change applies immediately, even mid-sentence |
 | Interface | Language of the bar, settings and Echo messages |
 | ? | Opens this help |
 

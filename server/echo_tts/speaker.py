@@ -1,5 +1,6 @@
 """Lektor: kolejka sekcji, synteza Piper i odtwarzanie z pauzą, przewijaniem i trybem Live."""
 import os
+import re
 import tempfile
 import threading
 import time
@@ -13,9 +14,11 @@ from .config import loadConfig, logMessage, logReading, preview
 from .cues import playCue
 from .envelope import envelopeOf
 from .languages import detectLanguage, hasVoiceForScript, languageOfVoice, scriptLanguage
-from .text import cleanMarkdown, splitIntoChunks
+from .text import buildSections, cleanMarkdown, splitIntoChunks
 from .voices import downloadState, installedVoices, modelOfVoice
 
+# Długość początku sekcji wysyłanego do listy sekcji na pasku (mod przycina go dalej).
+SECTION_PREVIEW_CHARS = 40
 # Po zmianie tempa zdanie wznawia się trochę wcześniej, żeby nie zgubić kontekstu.
 RESUME_BACKOFF_SECONDS = 0.4
 
@@ -28,6 +31,7 @@ class Speaker:
         self.lock = threading.RLock()
         self.voices = {}
         self.chunks = []
+        self.chunkKeys = []
         self.index = 0
         self.state = "idle"
         self.generation = 0
@@ -62,11 +66,14 @@ class Speaker:
         self.turnText = "\n\n".join(self.turnMessages)
         self.detected, self.voiceKey = self.pickVoice(cleanMarkdown(self.turnText), loadConfig())
         self.chunks = []
+        self.chunkKeys = []
         self.messageStarts = set()
         if self.voiceKey:
             for message in self.turnMessages:
                 self.messageStarts.add(len(self.chunks))
-                self.chunks.extend(splitIntoChunks(self.spokenText(message)))
+                for section, keys in buildSections(message, self.spokenText):
+                    self.chunks.append(section)
+                    self.chunkKeys.append(keys)
 
     def spokenText(self, text):
         """Tekst wiadomości do czytania: bez Markdownu, ścieżki plików i linki w trybach z ustawień, w języku głosu."""
@@ -79,6 +86,12 @@ class Speaker:
             config.get("announceLinks", True),
             config.get("englishPronunciation", True),
         )
+
+    def readingKeys(self):
+        """Klucze bloków Markdownu czytanej sekcji (dla wskaźnika w odpowiedzi); None, gdy nic nie jest czytane."""
+        if self.state not in ("speaking", "paused") or not (0 <= self.index < len(self.chunkKeys)):
+            return None
+        return self.chunkKeys[self.index] or None
 
     def changeReadingRules(self):
         """Nowy tryb czytania ścieżek albo linków: sekcje są budowane na nowo (ich liczba się nie zmienia, więc pozycja zostaje)."""
@@ -116,6 +129,7 @@ class Speaker:
             self.isTurnActive = False
             self.turnText = ""
             self.chunks = []
+            self.chunkKeys = []
             self.messageStarts = set()
             self.index = 0
 
@@ -136,6 +150,7 @@ class Speaker:
             self.finalStart = 0
             self.messageStarts = set()
             self.chunks = []
+            self.chunkKeys = []
             self.index = 0
             self.state = "idle"
             self.error = None
@@ -172,8 +187,10 @@ class Speaker:
                 return
             firstNew = len(self.chunks)
             self.messageStarts.add(firstNew)
-            newChunks = splitIntoChunks(self.spokenText(text))
+            sections = buildSections(text, self.spokenText)
+            newChunks = [section for section, _ in sections]
             self.chunks.extend(newChunks)
+            self.chunkKeys.extend(keys for _, keys in sections)
             if isLive and self.state == "idle":
                 action = "reading now (live)"
             elif isLive:
@@ -327,11 +344,19 @@ class Speaker:
                 self.startWorker()
 
     def jump(self, delta):
-        """Przechodzi do innej sekcji; w trakcie czytania od razu ją czyta."""
+        """Przechodzi do innej sekcji; w trakcie czytania od razu ją czyta.
+
+        Gdy nic nie gra, ruch zawija się w kółko (z pierwszej ❮ na ostatnią, z ostatniej ❯ na pierwszą);
+        w trakcie czytania zatrzymuje się na pierwszej i ostatniej sekcji.
+        """
         with self.lock:
             if not self.chunks:
                 return
-            newIndex = max(0, min(len(self.chunks) - 1, self.index + delta))
+            count = len(self.chunks)
+            if self.state != "speaking" and count > 1:
+                newIndex = (self.index + delta) % count
+            else:
+                newIndex = max(0, min(count - 1, self.index + delta))
             if newIndex == self.index:
                 return
             isSpeaking = self.state == "speaking"
@@ -340,6 +365,28 @@ class Speaker:
             self.index = newIndex
             if isSpeaking:
                 self.startWorker()
+
+    def goTo(self, index):
+        """Przechodzi do wybranej sekcji (lista sekcji na pasku); w trakcie czytania od razu ją czyta, inaczej tylko wybiera."""
+        with self.lock:
+            if not (0 <= index < len(self.chunks)) or index == self.index:
+                return
+            isSpeaking = self.state == "speaking"
+            if isSpeaking:
+                self.stopPlayback()
+            self.index = index
+            if isSpeaking:
+                self.startWorker()
+
+    def sectionPreviews(self):
+        """Początki sekcji do listy na pasku: z oryginalnego Markdownu (tekst do czytania ma w sobie fonemy)."""
+        previews = []
+        for index, keys in enumerate(self.chunkKeys):
+            isContinuation = index > 0 and keys and self.chunkKeys[index - 1] == keys
+            source = keys[0] if keys and not isContinuation else re.sub(r"\[\[[^\]]*\]\]", "", self.chunks[index])
+            plain = re.sub(r"\]\([^)]*\)|[*_`#>\[\]|]", "", source)
+            previews.append(" ".join(plain.split())[:SECTION_PREVIEW_CHARS])
+        return previews
 
     def changeSpeed(self):
         """Czyta bieżące zdanie dalej od miejsca, w którym było, w nowym tempie."""
