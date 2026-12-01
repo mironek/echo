@@ -22,7 +22,7 @@ PATH_WORDS = {
 }
 
 # Ścieżka Windows: litera dysku, foldery (mogą mieć spacje, bo kończy je „\”), ostatni człon bez spacji.
-WINDOWS_PATH = re.compile(r"\b[A-Za-z]:[\\/](?:[^\\/\n:*?\"<>|]+[\\/])*[^\s\\/:*?\"<>|]*")
+WINDOWS_PATH = re.compile(r"\b[A-Za-z]:[\\/](?:[^\\/\n:*?\"<>|\ue000\ue001]+[\\/])*[^\s\\/:*?\"<>|\ue000\ue001]*")
 # Ścieżka uniksowa albo względna: co najmniej jeden „/” między członami bez spacji.
 UNIX_PATH = re.compile(r"(?<![\w/.:~-])(?:~|\.{1,2})?/?(?:[\w.@+-]+/)+[\w.@+-]*")
 # Rozszerzenie pliku: 1-5 liter/cyfr na końcu, z co najmniej jedną literą.
@@ -92,7 +92,8 @@ def isUnixPath(raw):
     path = raw.rstrip(TRAILING_PUNCTUATION)
     if path.startswith(("/", "~/", "./", "../")) and len(path) > 2:
         return True
-    if path.count("/") >= 2:
+    if path.count("/") >= 2 or "_" in path:
+        # Dwa ukośniki albo człon z podkreśleniem („server/echo_tts”) - to ścieżka, nie „i/lub”.
         return True
     return bool(EXTENSION.match(path.rsplit("/", 1)[-1]))
 
@@ -100,9 +101,12 @@ def isUnixPath(raw):
 def replacePath(match, mode, language):
     """Opis jednej znalezionej ścieżki; gdy tuż przed nią stoi już „plik”/„folder”, słowo nie jest powtarzane."""
     spoken = describePath(match.group(0), mode, language)
-    previous = match.string[:match.start()].rstrip().split()[-1:]
+    # Bez znaczników kodu (spokenforeign), które mogą stać tuż przed ścieżką.
+    previous = match.string[:match.start()].replace("\ue000", " ").replace("\ue001", " ").rstrip().split()[-1:]
     first = spoken.split(" ", 1)
-    if previous and len(first) == 2 and first[0].rstrip(",").lower() == previous[0].lower():
+    kind = first[0].rstrip(",:").lower()
+    if previous and len(first) == 2 and previous[0].lower().startswith(kind) and len(previous[0]) <= len(kind) + 2:
+        # „plik plik” albo „w pliku plik” → bez powtórzenia.
         return first[1].lstrip(", ")
     return spoken
 

@@ -73,6 +73,8 @@ export const ACTION_EXTRA_WIDTH = 4
 export const MAX_SPEAKERS_SHOWN = 30
 // Opcje pamięci odpowiedzi każdego czatu, w dniach (0 = nie zapisywać na dysku).
 export const MEMORY_DAYS_OPTIONS = [0, 7, 30, 90]
+// Odstęp (w znakach) za najdłuższą nazwą w lewej kolumnie tabeli ustawień.
+export const SETTINGS_LABEL_GAP = 2
 // Tryby czytania ścieżek plików (serwer: spokenpaths.py): dosłownie, opisowo (dysk, foldery, plik), tylko nazwa pliku.
 export const PATH_READING_MODES = ['literal', 'descriptive', 'nameOnly'] as const
 export const DEFAULT_PATH_READING = 'descriptive'

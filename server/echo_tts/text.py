@@ -1,6 +1,7 @@
 """Przygotowanie tekstu do czytania: czyszczenie Markdownu i podział na sekcje."""
 import re
 
+from .spokenforeign import CODE_END, CODE_START, markEnglish, stripMarkers
 from .spokenlinks import hideLinks, markdownLink, restoreLinks
 from .spokenpaths import speakPaths
 from .spokenslashes import speakSlashes
@@ -11,12 +12,13 @@ MIN_CHUNK_CHARS = 80
 MAX_CHUNK_CHARS = 1200
 
 
-def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", announceLinks=True):
+def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", announceLinks=True, englishWords=False):
     """Zamienia odpowiedź w Markdownie na zwykły tekst do czytania (bez bloków kodu i adresów linków).
 
     pathMode, linkMode i language: jak czytać ścieżki plików (spokenpaths.py) i linki (spokenlinks.py);
     domyślnie ścieżki bez zmian, a linki pominięte (tak liczy się język tekstu).
     announceLinks: czy klikalny link dostaje zapowiedź „link do”.
+    englishWords: czy angielskie słowa czytać angielską wymową (spokenforeign.py; tylko polski głos).
     """
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
     text = re.sub(r"```.*$", " ", text, flags=re.S)
@@ -28,7 +30,8 @@ def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", annou
     text, links = hideLinks(text, linkMode, language, announceLinks)
     # Ukośniki (ułamki, TCP/IP, „tak/nie”) przed zdjęciem `…`: kod w znacznikach zostaje dla ścieżek.
     text = speakSlashes(text, language)
-    text = re.sub(r"`([^`]*)`", r"\1", text)
+    # Kod w `…`: przy angielskiej wymowie zostają znaczniki, bo słowa z kodu czytamy po angielsku.
+    text = re.sub(r"`([^`]*)`", (CODE_START + r"\1" + CODE_END) if englishWords else r"\1", text)
     text = speakPaths(text, pathMode, language)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"^\s{0,3}#{1,6}\s*(.*)$", r"\1.", text, flags=re.M)
@@ -41,7 +44,11 @@ def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", annou
     text = re.sub(r"[ \t]*\|[ \t]*", ", ", text)
     text = re.sub(r"\*\*|__|~~|\*", "", text)
     text = re.sub(r"[→←↔⇒]", ", ", text)
-    text = restoreLinks(text, links)
+    if englishWords:
+        text = markEnglish(text, language)
+        # Opisy linków też (adresy czytane dosłownie zostają bez zmian).
+        links = [link if re.search(r"https?://|www\.", link) else markEnglish(link, language) for link in links]
+    text = stripMarkers(restoreLinks(text, links))
     text = re.sub(r"[ \t]+", " ", text)
     return text.strip()
 

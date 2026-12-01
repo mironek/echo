@@ -96,6 +96,7 @@ def statusPayload(server, sessionId):
         "pathReading": config.get("pathReading", "descriptive"),
         "linkReading": config.get("linkReading", "descriptive"),
         "announceLinks": config.get("announceLinks", True),
+        "englishPronunciation": config.get("englishPronunciation", True),
         "index": speaker.index if isLoaded else 0,
         "total": len(speaker.chunks) if isLoaded else sectionCount(saved["messages"]),
         "detected": speaker.detected,
@@ -153,7 +154,7 @@ def applyConfig(speaker, body):
         speaker.stop()
     if "speed" in body:
         speaker.changeSpeed()
-    if "pathReading" in body or "linkReading" in body or "announceLinks" in body:
+    if "pathReading" in body or "linkReading" in body or "announceLinks" in body or "englishPronunciation" in body:
         speaker.changeReadingRules()
     if "language" in body or "voiceForLanguage" in body or "fallbackLanguage" in body:
         speaker.changeVoice()
