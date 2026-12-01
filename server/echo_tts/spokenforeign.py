@@ -76,12 +76,23 @@ drink cup coffee tea
 getting started quick guide tutorial docs documentation overview introduction
 something anything nothing everything someone anyone everyone
 """.split())
-# Słowa, które w polskim tekście zostają polskie, choć nie mają polskich liter.
+# Angielskie słowa funkcyjne (przedimki, zaimki, przyimki, spójniki, czasowniki posiłkowe). W polskim zdaniu są
+# czytane po angielsku tylko w grupie z angielskim słowem treściowym („on click”, „the same file”), bo samotne
+# bywają polskimi słowami: „on”, „my”, „go”, „no”, „same”.
+FUNCTION_WORDS = set("""
+the a an and or of to in on at for with from by as is are was were be been being am it its this that these those
+you your yours we our they their he she his her him them me my mine not no yes all any some each every other
+what which who whom whose when where why how there here then than so if else but because while about into over
+under after before again just only also very more most less much many such own same both few up down out off
+do does did done have has had will would shall should can could may might must go let
+""".split())
+# Słowa, które w polskim tekście zawsze zostają polskie, choć nie mają polskich liter (tu dopisujemy znalezione pomyłki).
 POLISH_WORDS = set("""
 a i o u w z na do od po za ze we to ta ten tak nie nic co czy jak gdy jest sa byc ma mam masz moze
 plan test status problem start film port link tag post list most data pole las kot dom park hotel radio
 idea moment dokument element argument fragment kontakt format system program projekt raport serwer
 folder plik strona wideo kanal temat model forum blog
+but
 """.split())
 # Litery tylko polskie: słowo z nimi zawsze zostaje polskie.
 POLISH_LETTERS = set("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
@@ -200,7 +211,8 @@ def markEnglish(text, language):
 
 def markSentence(sentence, native, isEnglish):
     """Jedno zdanie: kolejne angielskie słowa (rozdzielone tylko spacjami) tworzą jeden blok fonemów."""
-    # Najpierw lista elementów: (tekst, czy angielskie słowo); znaczniki kodu przełączają tryb kodu.
+    # Najpierw lista elementów: (tekst, czy angielskie słowo, czy słabe); znaczniki kodu przełączają tryb kodu.
+    # Słabe = słowo funkcyjne rozpoznane tylko z listy: samo nie wystarcza, żeby grupa była czytana po angielsku.
     items = []
     isInCode = False
     for token in re.split(f"([{CODE_START}{CODE_END}])", sentence):
@@ -210,29 +222,40 @@ def markSentence(sentence, native, isEnglish):
         position = 0
         for match in WORD.finditer(token):
             if match.start() > position:
-                items.append((token[position:match.start()], False))
+                items.append((token[position:match.start()], False, False))
             word = match.group(0)
             english = False
+            isWeak = False
             if not shouldSkip(word) and word.lower() not in native and not any(c in POLISH_LETTERS for c in word):
-                english = isEnglish or isCodeWord(word) or (isInCode and len(word) >= MIN_CODE_WORD) or isEnglishWord(word, native)
-            items.append((word, english))
+                isStrong = isEnglish or isCodeWord(word) or (isInCode and len(word) >= MIN_CODE_WORD)
+                english = isStrong or isEnglishWord(word, native)
+                isWeak = english and not isStrong and word.lower() in FUNCTION_WORDS
+            items.append((word, english, isWeak))
             position = match.end()
         if position < len(token):
-            items.append((token[position:], False))
+            items.append((token[position:], False, False))
     # Potem łączenie: angielskie słowa przedzielone samymi spacjami idą do jednego bloku [[ … ]].
     result = []
     index = 0
     while index < len(items):
-        text, english = items[index]
+        text, english, isWeak = items[index]
         if not english:
             result.append(text)
             index += 1
             continue
         group = [text]
+        raw = [text]
+        isAllWeak = isWeak
         index += 1
         while index + 1 < len(items) and items[index][0].isspace() and items[index + 1][1]:
             group.append(items[index + 1][0])
+            raw += [items[index][0], items[index + 1][0]]
+            isAllWeak = isAllWeak and items[index + 1][2]
             index += 2
+        # Same słowa funkcyjne bez angielskiego słowa treściowego („te same”, „my go znamy”) zostają polskie.
+        if isAllWeak:
+            result.append("".join(raw))
+            continue
         phrase = re.sub(r"([a-z])([A-Z])", r"\1 \2", " ".join(w.replace("_", " ") for w in group))
         phonemes = englishPhonemes(phrase)
         result.append(f"[[ {phonemes} ]]" if phonemes else " ".join(group))

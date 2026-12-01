@@ -46,6 +46,21 @@ In the desktop app: **+** next to the message box → **Plugins** → **Add mark
 
 **Right after installing:** if the Echo bar does not appear on its own, type `/reload-plugins` in the message box (or start a new chat) - Claude Code loads new plugins only then.
 
+### Updating
+
+Claude Code does not update plugins from third-party marketplaces on its own - background auto-update is off by default and only you can turn it on. Ways to get a new version of Echo:
+
+- **From Echo:** the **Check for updates** button in Echo settings (⚙, *General* group) or `/echo update`. Echo refreshes its marketplace and updates itself with the `claude` command, then asks you to type `/reload-plugins`.
+- **Automatically:** type `/plugin`, open the **Marketplaces** tab, select `echo` and turn auto-update on. Claude Code then checks for new versions in the background.
+- **From the command line:**
+
+```
+claude plugin marketplace update echo
+claude plugin update echo@echo
+```
+
+If the **Update** button in the plugin list stays inactive, the marketplace has not been refreshed yet - Claude Code still sees the old version. Refresh the marketplace first (any of the ways above).
+
 ### What Echo changes in Claude Code
 
 When you install a plugin, Claude Code warns that plugins can change how it works - so here is exactly what Echo does. Echo only reads Claude's visible replies to speak them on your computer and passes every reply on unchanged; the one thing it adds is a single sentence in Claude's instructions asking it to write messages meant for you as visible text, so they can be read aloud.
@@ -88,7 +103,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | `pathReading` | `"descriptive"` | How file paths are read: `literal` (as written), `descriptive` (drive, folders, file name, without `\`, `_` and `-`) or `nameOnly` (file name only) |
 | `linkReading` | `"descriptive"` | How web links are read: `literal` (the address as written), `descriptive` (what it is and where, e.g. "repository echo by mironek", "video on YouTube") or `nameOnly` (just what it is, e.g. "repository echo"); IDs and codes are never read in the last two. Clickable links (http/https, Markdown links) start with "link to" when `announceLinks` is on, plain text like `www.example.com` never does |
 | `announceLinks` | `true` | Say "link to" before clickable links (`true`/`false`) |
-| `readingIndicator` | `"italic"` | Marker of the section being read in the reply: `off`, `italic`, `lines` (a horizontal line above and below the section) or `arrow` ("▶" at the start of the section) |
+| `readingIndicator` | `"arrow"` | Marker of the section being read in the reply: `off`, `italic`, `lines` (a horizontal line above and below the section) or `arrow` ("▶" at the start of the section) |
 | `englishPronunciation` | `true` | Read English words (code, file names, link names, English sentences, common English words) with English pronunciation in a Polish voice (`true`/`false`; Polish only for now) |
 | `visualizerColor` | `"orange"` | Visualizer color: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` or your own `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Voices downloaded on first run (keys from the Piper catalog) |
@@ -130,7 +145,7 @@ The bar above the message box:
 
 Every question you send starts fresh: Echo stops reading, clears the previous answer (the counter shows 0/0, the buttons are inactive) and waits for Claude's messages. Messages delivered to Claude while it works (notifications, system reminders, queued questions) do not clear the current answer. Each of Claude's messages is split into **sections** and added to the end of the reading queue; the counter grows as they arrive.
 
-A section is a paragraph. Short paragraphs (such as headings) are joined with the next one, very long ones are split into sentences. Code blocks, link addresses and formatting are skipped. Subagent messages are not read.
+A section is one paragraph, heading, list item (nested ones too) or table row - each on its own, however short, so you can jump straight to the line you want. Paragraphs longer than about four lines are split between sentences into parts of similar length. Code blocks, link addresses and formatting are skipped. Subagent messages are not read.
 
 ### When Echo reads
 
@@ -235,6 +250,7 @@ Type them in the message box. The words work in English and in the interface lan
 | `/echo replay` | Reads the last answer again |
 | `/echo languages` | Opens the languages pane |
 | `/echo restart` | Restarts the speech server (if something gets stuck) |
+| `/echo update` | Refreshes the marketplace and updates Echo to the latest version |
 | `/echo help` | This help |
 
 ## Files

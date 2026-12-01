@@ -16,6 +16,8 @@ export const SERVER_START_GRACE_MS = 30000
 export const PIP_INSTALL_TIMEOUT_MS = 600000
 export const VENV_CREATE_TIMEOUT_MS = 120000
 export const MIN_PYTHON_VERSION = '3.9'
+// Limit jednego polecenia `claude plugin ...` przy aktualizacji (pobranie repozytorium marketplace'u).
+export const UPDATE_TIMEOUT_MS = 180000
 
 // #endregion
 
@@ -91,7 +93,7 @@ export const READING_INDICATORS = ['off', 'italic', 'lines', 'arrow'] as const
 // więc przy starcie czytania tekst się zmniejsza. Gdy API da kolor/rozmiar fragmentu albo kilka rysunków na wiadomość:
 // włączyć tutaj, dopisać 'color' do READING_INDICATORS i przywrócić opis w README (klucz readingIndicator.color jest w locales).
 export const READING_COLOR_ENABLED = false
-export const DEFAULT_READING_INDICATOR = 'italic'
+export const DEFAULT_READING_INDICATOR = 'arrow'
 // Strzałka wskaźnika wstawiana na początku czytanego fragmentu (duży trójkąt, ok. dwa razy większy od „▸”).
 export const READING_ARROW = '▶'
 // Tryb „Kolor”: zwykły kolor tekstu (ciemny motyw) i udział koloru wizualizacji w zabarwieniu (0-1).

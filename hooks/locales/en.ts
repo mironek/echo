@@ -136,6 +136,16 @@ export const en = {
   'command.word.languages': 'languages',
   'command.word.restart': 'restart',
   'command.word.help': 'help',
+  'settings.version': 'Version',
+  'settings.checkUpdates': 'Check for updates',
+  'command.word.update': 'update',
+  'update.checking': 'Echo: checking for updates…',
+  'update.busy': 'Echo: an update is already in progress.',
+  'update.notInstalled': 'Echo is not installed from a marketplace (loaded from a folder), so there is nothing to update.',
+  'update.noCli': 'Echo: the claude command was not found. Run in a terminal:\n{commands}',
+  'update.failed': 'Echo: the update failed ({detail}). Run in a terminal:\n{commands}',
+  'update.upToDate': 'Echo is up to date ({version}).',
+  'update.updated': 'Echo updated. Type /reload-plugins or restart the app to use the new version.',
 } as const
 
 // Formy liczby mnogiej według kategorii Intl.PluralRules; `other` jest zawsze.
