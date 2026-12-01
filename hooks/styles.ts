@@ -24,6 +24,10 @@ export const styles = {
   rightGroup: { gap: 1, alignItems: 'center', flexShrink: 0 },
   // Panel ustawień (⚙): elementy w kolumnie (panel przewija się sam).
   settingsBlock: { flexDirection: 'column', alignItems: 'flex-start', gap: 'md', paddingY: 'sm' },
+  // Linia cytatu w trybie „Kolor”: kreska i tekst obok.
+  quoteRow: { gap: 1, alignItems: 'flex-start' },
+  // Wiadomość w trybie „Kolor” wskaźnika czytania (rysuje ją Echo): części jedna pod drugą jak akapity.
+  tintedBody: { flexDirection: 'column', gap: 1, flexShrink: 1, minWidth: 0 },
   // Lewa kolumna tabeli ustawień (nazwa); szerokość podaje SettingsBlock.
   settingsLabel: { flexShrink: 0, alignItems: 'center' },
   // Miejsce o stałej szerokości na ▶/⏸ z licznikiem; przycisk stoi przy prawej krawędzi.

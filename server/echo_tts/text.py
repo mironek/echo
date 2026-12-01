@@ -10,6 +10,8 @@ from .spokenslashes import speakSlashes
 MIN_CHUNK_CHARS = 80
 # Dłuższe akapity są dzielone po zdaniach.
 MAX_CHUNK_CHARS = 1200
+# Długość klucza bloku (początek tekstu) wysyłanego do moda; mod porównuje początki swoich bloków.
+BLOCK_KEY_CHARS = 80
 
 
 def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", announceLinks=True, englishWords=False):
@@ -53,38 +55,86 @@ def cleanMarkdown(text, pathMode="literal", language=None, linkMode="off", annou
     return text.strip()
 
 
-def splitIntoChunks(text):
-    """Dzieli tekst na sekcje po akapitach: krótkie łączy z następnym, bardzo długie tnie po zdaniach."""
-    paragraphs = []
-    for block in re.split(r"\n\s*\n", text):
-        lines = []
-        for line in block.split("\n"):
-            line = line.strip().rstrip(",;").strip()
-            if not line:
-                continue
-            if not re.search(r"[.!?:。！？…]$", line):
-                line += "."
-            lines.append(line)
-        if lines:
-            paragraphs.append(" ".join(lines))
+def splitBlocks(markdown):
+    """Dzieli Markdown na bloki (akapity, listy, tabele) po pustych liniach; blok kodu ``` zostaje w całości.
+
+    Ten sam podział robi mod (hooks/readingMarker.ts), żeby wskazać czytany akapit w odpowiedzi.
+    """
+    blocks, current, isInFence = [], [], False
+    for line in markdown.split("\n"):
+        if not line.strip() and not isInFence:
+            if current:
+                blocks.append("\n".join(current))
+                current = []
+            continue
+        current.append(line)
+        if line.strip().startswith("```"):
+            isInFence = not isInFence
+    if current:
+        blocks.append("\n".join(current))
+    return blocks
+
+
+def blockKey(block):
+    """Klucz bloku dla moda: początek tekstu z pojedynczymi spacjami (mod sprawdza, czy jego blok tak się zaczyna)."""
+    return " ".join(block.split())[:BLOCK_KEY_CHARS]
+
+
+def paragraphLines(paragraph):
+    """Akapit oczyszczonego tekstu jako jedno zdanie-ciąg: każda linia kończy się znakiem końca zdania."""
+    lines = []
+    for line in paragraph.split("\n"):
+        line = line.strip().rstrip(",;").strip()
+        if not line:
+            continue
+        if not re.search(r"[.!?:。！？…]$", line):
+            line += "."
+        lines.append(line)
+    return " ".join(lines)
+
+
+def joinSections(paragraphs):
+    """Z akapitów (tekst, klucze bloków) robi sekcje: krótkie łączy z następnym, bardzo długie tnie po zdaniach."""
     pieces = []
-    for paragraph in paragraphs:
+    for paragraph, keys in paragraphs:
         if len(paragraph) <= MAX_CHUNK_CHARS:
-            pieces.append(paragraph)
+            pieces.append((paragraph, keys))
             continue
         current = ""
         for sentence in re.split(r"(?<=[.!?。！？…])\s+|(?<=[。！？])", paragraph):
             if current and len(current) + len(sentence) > MAX_CHUNK_CHARS:
-                pieces.append(current)
+                pieces.append((current, keys))
                 current = sentence
             else:
                 current = (current + " " + sentence).strip()
         if current:
-            pieces.append(current)
-    chunks = []
-    for piece in pieces:
-        if chunks and len(chunks[-1]) < MIN_CHUNK_CHARS and len(chunks[-1]) + len(piece) <= MAX_CHUNK_CHARS:
-            chunks[-1] += " " + piece
+            pieces.append((current, keys))
+    sections = []
+    for piece, keys in pieces:
+        if sections and len(sections[-1][0]) < MIN_CHUNK_CHARS and len(sections[-1][0]) + len(piece) <= MAX_CHUNK_CHARS:
+            previous, previousKeys = sections[-1]
+            sections[-1] = (previous + " " + piece, previousKeys + [k for k in keys if k not in previousKeys])
         else:
-            chunks.append(piece)
-    return chunks
+            sections.append((piece, list(keys)))
+    return sections
+
+
+def splitIntoChunks(text):
+    """Dzieli oczyszczony tekst na sekcje po akapitach (bez informacji, z których bloków pochodzą)."""
+    paragraphs = [(paragraphLines(p), []) for p in re.split(r"\n\s*\n", text)]
+    return [section for section, _ in joinSections([p for p in paragraphs if p[0]])]
+
+
+def buildSections(markdown, clean):
+    """Sekcje jednej wiadomości z kluczami bloków Markdownu, z których powstały (do wskaźnika czytania).
+
+    clean: funkcja czyszcząca blok do czytania (np. Speaker.spokenText).
+    """
+    paragraphs = []
+    for block in splitBlocks(markdown):
+        key = blockKey(block)
+        for paragraph in re.split(r"\n\s*\n", clean(block)):
+            joined = paragraphLines(paragraph)
+            if joined:
+                paragraphs.append((joined, [key]))
+    return joinSections(paragraphs)

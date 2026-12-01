@@ -13,8 +13,10 @@ import {
 } from './config'
 import { callServer, ensureServer, isReading, logEvent, sendInOrder, storeStatus } from './server'
 import { isVisibleThinking } from './labels'
+import { markerPlan } from './readingMarker'
 import { readStartup } from './setup'
-import { loadActivation, loadUiLanguage, readIsActivated, writeSettingsOpen } from './state'
+import { loadActivation, loadUiLanguage, readIsActivated, readReadingMarker, writeSettingsOpen } from './state'
+import { ReadingMessage } from './ui/ReadingMessage'
 import { renderSettingsPane } from './ui/SettingsBlock'
 import { renderEchoBar } from './ui/EchoBar'
 import { renderHelpPane } from './ui/HelpPane'
@@ -141,6 +143,14 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e) => renderEchoBar($, $.ui.resolve(e)))
+  // Wskaźnik czytania: kursywa, linie albo strzałka w tekście (rysuje Claude Code) albo kolor fragmentu (rysuje Echo, wyłączony).
+  on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
+    const plan = markerPlan(await readReadingMarker($), e.props.text)
+    if (plan === null) return next(e)
+    // Kursywa, linie i strzałka: jeden rysunek Claude Code ze zmienionym tekstem (więcej rysunków na wiadomość się nie wyświetla).
+    if (plan.mode !== 'color') return next({ ...e, props: { ...e.props, text: plan.text } })
+    return ReadingMessage($.ui.resolve(e), plan)
+  })
 
   on('ui.render', { component: 'Pane', requestId: SETTINGS_PANE_ID }, async ($, e) =>
     renderSettingsPane($, $.ui.resolve(e)),

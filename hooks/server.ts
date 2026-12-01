@@ -6,6 +6,7 @@ import type { EchoCatalogGroup, EchoStatus } from '../types'
 import { API_VERSION, SERVER_RESTART_PAUSE_MS, SERVER_START_GRACE_MS, SERVER_START_WAIT_MS, SERVER_URL } from './config'
 import { t } from './i18n'
 import { voiceLabel } from './labels'
+import { readingMarkerOf } from './readingMarker'
 import { ensurePython, launchServer, pluginEnv, setSetup } from './setup'
 import type { PluginEnv } from './setup'
 import {
@@ -14,11 +15,13 @@ import {
   readServerGraceUntil,
   writeActivated,
   writeCatalog,
+  writeReadingMarker,
   writeServerGraceUntil,
   writeStatus,
 } from './state'
 
 let lastStatusJson = ''
+let lastMarkerJson = 'null'
 let isReadingNow = false
 let isStartingServer = false
 
@@ -49,6 +52,13 @@ export async function storeStatus($: EngineInterface, raw: unknown): Promise<Ech
     const previous = lastStatusJson ? (JSON.parse(lastStatusJson) as EchoStatus | null) : null
     lastStatusJson = json
     await writeStatus($, next)
+    // Wskaźnik czytania osobno: odpowiedzi przerysowują się tylko przy zmianie sekcji.
+    const marker = readingMarkerOf(next)
+    const markerJson = JSON.stringify(marker)
+    if (markerJson !== lastMarkerJson) {
+      lastMarkerJson = markerJson
+      await writeReadingMarker($, marker)
+    }
     await notifySetupProgress($, previous, next)
     // Koniec pobierania głosu: odśwież katalog i daj znać.
     if (previous?.downloading && next && previous.downloading !== next.downloading) {
