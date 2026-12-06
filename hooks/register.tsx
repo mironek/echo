@@ -13,6 +13,7 @@ import {
 } from './config'
 import { callServer, ensureServer, isReading, logEvent, sendInOrder, storeStatus } from './server'
 import { isVisibleThinking } from './labels'
+import { pauseOnChatLeft } from './visibility'
 import { markerPlan } from './readingMarker'
 import { readStartup } from './setup'
 import { loadActivation, loadUiLanguage, readIsActivated, readReadingMarker, writeSettingsOpen } from './state'
@@ -63,6 +64,14 @@ export const register: Register = on => {
       if (isNewQuestion) await sendInOrder($, '/turn/start', {})
     }
     return next(e)
+  })
+
+  // Wyjście z czatu w aplikacji (inny czat, ustawienia, Plugins): pauza, gdy ten czat jest czytany.
+  // Minimalizacja aplikacji nie odłącza czatu, więc czytanie w tle trwa dalej.
+  on('session.detach', async ($, e, next) => {
+    const result = await next(e)
+    pauseOnChatLeft($)
+    return result
   })
 
   on('turn.start', async ($, e, next) => {
@@ -142,7 +151,9 @@ export const register: Register = on => {
     return { text: await runEchoCommand($, String(e.args ?? '')) }
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e) => renderEchoBar($, $.ui.resolve(e)))
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e) => {
+    return renderEchoBar($, $.ui.resolve(e))
+  })
   // Wskaźnik czytania: kursywa, linie albo strzałka w tekście (rysuje Claude Code) albo kolor fragmentu (rysuje Echo, wyłączony).
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
     const plan = markerPlan(await readReadingMarker($), e.props.text)

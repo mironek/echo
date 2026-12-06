@@ -159,6 +159,8 @@ Sekcja to jeden akapit, nagłówek, punkt listy (także zagnieżdżony) albo wie
 | **Myślenie** | Echo czyta tylko to, co Claude pisze **w trakcie pracy**: wiadomość jest czytana, gdy po niej przyjdzie użycie narzędzia, więc wiadomo, że to nie jest ostateczna odpowiedź. Gdy Claude skończy, odpowiedzi nie czyta: gra dźwięk **wyniku** (po dokończeniu czytanej wiadomości), a ▶ czeka na pierwszej sekcji odpowiedzi |
 | **Ręcznie** | Echo nic nie czyta samo. ▶ czyta od bieżącej sekcji do końca kolejki - w każdej chwili, gdy są sekcje, także w trakcie pracy Claude'a. Gdy Claude skończy, gra dźwięk **wyniku**, a ▶ czeka na pierwszej sekcji ostatniej odpowiedzi |
 
+Gdy w aplikacji Claude wyjdziesz z czatu, który Echo czyta - do innego czatu, ustawień, Plugins, wyszukiwania - Echo **robi pauzę** (z dźwiękiem końca); ▶ w tym czacie wznawia. Minimalizacja aplikacji albo przejście do innego programu nie zatrzymuje czytania: Echo czyta dalej w tle.
+
 Po pauzie (⏸) nowe wiadomości tylko dopisują się do kolejki; czytanie wznowisz przyciskiem ▶. Ostatnia odpowiedź zostaje zapamiętana osobno dla każdego czatu (zob. „Pamięć odpowiedzi” niżej).
 
 ### Dyktowanie (Windows)
@@ -280,7 +282,7 @@ Folder danych wtyczki zakłada Claude Code (`CLAUDE_PLUGIN_DATA`); zostaje przy 
 
 ## Prywatność
 
-- Serwer mowy nasłuchuje tylko lokalnie (`127.0.0.1`), niedostępny z sieci.
+- Serwer mowy nasłuchuje tylko lokalnie (`127.0.0.1`), niedostępny z sieci. Odrzuca też zapytania wysyłane przez strony w przeglądarce.
 - Internet jest używany wyłącznie przy instalacji: Piper z PyPI (pierwsze uruchomienie) oraz katalog i głosy z Hugging Face (`rhasspy/piper-voices`).
 - Japońskie głosy przy instalacji doinstalowują moduł wymowy (`pyopenjtalk-plus` z PyPI).
 
