@@ -270,6 +270,10 @@ class Handler(BaseHTTPRequestHandler):
             logReading("USER     pause")
             if isLoaded:
                 speaker.pause()
+        elif route == "/leave":
+            # Użytkownik wyszedł z czatu w aplikacji (inny czat, ustawienia, Plugins): pauza, jeśli czyta właśnie ten czat.
+            if isLoaded and speaker.pause():
+                logReading("PAUSE    chat left (not on screen)")
         elif route == "/resume":
             speaker.resume()
         elif route in ("/toggle", "/play"):

@@ -18,6 +18,9 @@ export const VENV_CREATE_TIMEOUT_MS = 120000
 export const MIN_PYTHON_VERSION = '3.9'
 // Limit jednego polecenia `claude plugin ...` przy aktualizacji (pobranie repozytorium marketplace'u).
 export const UPDATE_TIMEOUT_MS = 180000
+// Wyjście z czatu: po odłączeniu klienta mod prosi o przerysowanie paska; brak rysowania przez tyle ms = czat
+// nie jest na ekranie (inny czat, ustawienia), więc czytanie tego czatu jest pauzowane.
+export const CHAT_LEFT_CHECK_MS = 500
 
 // #endregion
 

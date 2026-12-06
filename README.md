@@ -159,6 +159,8 @@ A section is one paragraph, heading, list item (nested ones too) or table row - 
 | **Thinking** | Echo reads only what Claude writes **while working**: a message is read once a tool use follows it, so it is certain it is not the final answer. When Claude finishes, the final answer is not read: Echo plays the **result** sound (after finishing the message it is reading) and ▶ waits at the first section of the answer |
 | **Manual** | Echo never reads on its own. ▶ reads from the current section to the end of the queue - at any time when there are sections, also while Claude is working. When Claude finishes, the **result** sound plays and ▶ waits at the first section of the final answer |
 
+When you leave the chat Echo is reading in the Claude app - another chat, settings, Plugins, search - Echo **pauses** (with the end sound); ▶ in that chat resumes. Minimizing the app or switching to another program does not pause: Echo keeps reading in the background.
+
 After a pause (⏸) new messages are only added to the queue; resume with ▶. The last answer is remembered separately for each chat (see "Answer memory" below).
 
 ### Dictation (Windows)
@@ -287,7 +289,7 @@ The plugin data folder is created by Claude Code (`CLAUDE_PLUGIN_DATA`); it is k
 
 ## Privacy
 
-- The speech server listens only locally (`127.0.0.1`) and cannot be reached from the network.
+- The speech server listens only locally (`127.0.0.1`) and cannot be reached from the network. It also refuses requests sent by web pages in a browser.
 - The internet is used only for installation: Piper from PyPI (first run) and the voice catalog and voices from Hugging Face (`rhasspy/piper-voices`).
 - Japanese voices install a pronunciation module when they are installed (`pyopenjtalk-plus` from PyPI).
 
