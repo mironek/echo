@@ -62,6 +62,7 @@ def defaultConfig(systemLanguage):
         "language": startup.get("voice", "auto"),
         "fallbackLanguage": systemLanguage if fallback == "system" else fallback,
         "speed": float(startup.get("speed", 1.0)),
+        # Wyciszenie (głośnik na pasku): Echo samo nic nie czyta ani nie gra dźwięku wyniku, tryb się nie zmienia.
         "muted": False,
         "readingMode": mode,
         # Dźwięk wyniku: koniec pracy Claude'a sygnalizowany osobnym dźwiękiem (False = tylko start i koniec czytania).

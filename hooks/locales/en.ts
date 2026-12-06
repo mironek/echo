@@ -9,6 +9,7 @@ export const en = {
   'mode.thinking': 'Thinking',
   'mode.live': 'Live',
   'bar.start': 'Start',
+  'bar.readingMode': 'Reading:',
   'bar.serverDown': 'speech server is not running',
   'bar.waitingForData': 'waiting for data…',
   'onboarding.ready': 'Echo is ready',

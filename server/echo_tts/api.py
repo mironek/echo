@@ -111,8 +111,8 @@ def statusPayload(server, sessionId):
         "error": speaker.error,
         "language": config["language"],
         "speed": config["speed"],
-        "muted": config["muted"],
         "readingMode": config["readingMode"],
+        "muted": config["muted"],
         "soundCues": config["soundCues"],
         "soundPack": config.get("soundPack", DEFAULT_CUE_PACK),
         "soundPacks": packList(),
@@ -146,6 +146,11 @@ def uninstall(speaker, body):
     speaker.changeVoice()
 
 
+def autoReadingMode(config):
+    """Tryb czytania dla zdarzeń odpowiedzi: wyciszone Echo samo nic nie czyta (jak tryb Ręcznie), ▶ działa."""
+    return "manual" if config["muted"] else config["readingMode"]
+
+
 def applyConfig(speaker, body):
     """Zapisuje zmienione ustawienia i od razu stosuje tempo oraz głos."""
     config = loadConfig()
@@ -157,8 +162,9 @@ def applyConfig(speaker, body):
     saveConfig(config)
     if "historyDays" in body:
         history.purge()
-    if body.get("muted"):
-        speaker.stop()
+    if body.get("muted") and speaker.pause(withCue=False):
+        # Wyciszenie w trakcie czytania: cisza od razu (bez dźwięku końca), ▶ wznawia.
+        logReading("PAUSE    muted")
     if "speed" in body:
         speaker.changeSpeed()
     if "pathReading" in body or "linkReading" in body or "announceLinks" in body or "englishPronunciation" in body:
@@ -296,15 +302,16 @@ class Handler(BaseHTTPRequestHandler):
         elif route == "/turn/start":
             speaker.startTurn()
         elif route == "/turn/append":
-            config = loadConfig()
-            speaker.appendToTurn(body.get("text", ""), config["readingMode"])
+            speaker.appendToTurn(body.get("text", ""), autoReadingMode(loadConfig()))
         elif route == "/turn/mark":
-            speaker.markToolUse(loadConfig()["readingMode"])
+            speaker.markToolUse(autoReadingMode(loadConfig()))
         elif route == "/turn/end":
             # Zakończona odpowiedź (nie przerwana): sygnał wyniku i - w trybie Wynik - czytanie ostatniej odpowiedzi.
+            # Wyciszone Echo: jak tryb Ręcznie i bez dźwięku wyniku.
             config = loadConfig()
             speaker.endTurn(
-                config["readingMode"], isAnswer=body.get("reason", "answer") == "answer", withAnswerCue=config["answerCue"]
+                autoReadingMode(config), isAnswer=body.get("reason", "answer") == "answer",
+                withAnswerCue=config["answerCue"] and not config["muted"],
             )
         elif route == "/log":
             # Zdarzenia moda (pytanie, wiadomość, koniec tury) trafiają do tego samego logu co czytanie.

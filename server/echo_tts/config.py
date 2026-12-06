@@ -39,6 +39,9 @@ def loadConfig():
         if "readingMode" not in stored and "autoRead" in stored:
             # Starszy config.json: tryb zapisany trzema flagami (autoRead, liveRead, thinkingRead).
             config["readingMode"] = readingModeFromFlags(stored)
+        if stored.get("readingMode") == "muted":
+            # Tryb Wyciszony z wersji testowej: teraz osobne wyciszenie (głośnik na pasku), tryb domyślny.
+            config["muted"] = True
     for key in OLD_READING_FLAGS:
         config.pop(key, None)
     if config["readingMode"] not in READING_MODES:

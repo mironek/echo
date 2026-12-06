@@ -8,6 +8,7 @@ export const zh: Messages = {
   'mode.thinking': '思考',
   'mode.live': '实时',
   'bar.start': '启动',
+  'bar.readingMode': '朗读：',
   'bar.serverDown': '语音服务器未运行',
   'bar.waitingForData': '正在等待数据…',
   'onboarding.ready': 'Echo 已就绪',

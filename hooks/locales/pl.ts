@@ -8,6 +8,7 @@ export const pl: Messages = {
   'mode.thinking': 'Myślenie',
   'mode.live': 'Na żywo',
   'bar.start': 'Uruchom',
+  'bar.readingMode': 'Czytanie:',
   'bar.serverDown': 'serwer mowy nie działa',
   'bar.waitingForData': 'czekam na dane…',
   'onboarding.ready': 'Echo gotowe',

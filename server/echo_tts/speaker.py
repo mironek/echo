@@ -324,7 +324,7 @@ class Speaker:
                 return
             if hadNoVoice and voiceKey is not None:
                 config = loadConfig()
-                self.recoverWithFirstVoice(config["readingMode"] == "live")
+                self.recoverWithFirstVoice(config["readingMode"] == "live" and not config["muted"])
                 return
             if voiceKey is None:
                 self.stop()
@@ -349,7 +349,8 @@ class Speaker:
         """Pierwszy głos jest gotowy: wiadomości zebrane bez głosu stają się sekcjami i (Live/Auto) są czytane."""
         self.rebuildChunks()
         logReading(f"VOICE    voice ready ({self.voiceKey}): {len(self.chunks)} section(s) from waiting messages")
-        shouldRead = isLive or (not self.isTurnActive and loadConfig()["readingMode"] in ("final", "live"))
+        config = loadConfig()
+        shouldRead = not config["muted"] and (isLive or (not self.isTurnActive and config["readingMode"] in ("final", "live")))
         if self.chunks and self.state == "idle" and shouldRead:
             self.index = 0
             self.startWorker(isLive=isLive)

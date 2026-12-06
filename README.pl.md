@@ -93,7 +93,7 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | Klucz | Domyślnie | Znaczenie |
 |---|---|---|
 | `uiLanguage` | `"en"` | Język interfejsu Echo: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
-| `readingMode` | `"live"` | Tryb czytania: `manual` (Ręcznie), `final` (Wynik; dawne `auto` też działa), `thinking` (Myślenie), `live` |
+| `readingMode` | `"live"` | Tryb autoczytania: `manual` (Ręcznie), `final` (Wynik; dawne `auto` też działa), `thinking` (Myślenie), `live` |
 | `answerCue` | `true` | Dźwięk **wyniku** na koniec pracy Claude'a (`true`/`false`; `false` = tylko dźwięki startu i końca) |
 | `voice` | `"auto"` | Głos: `auto` (rozpoznaje język odpowiedzi) albo kod języka, np. `pl` |
 | `fallbackLanguage` | `"system"` | Język, gdy Auto nie rozpozna tekstu: `system` (język systemu, jeśli ma zainstalowany głos) albo kod języka |
@@ -134,6 +134,8 @@ Pasek nad polem wiadomości:
 | Element | Działanie |
 |---|---|
 | Lista sekcji (np. 3/12 i początek sekcji, tuż przed ❮ ❯) | Wybór sekcji: w trakcie czytania Echo od razu ją czyta, inaczej tylko ją wybiera (▶ zacznie od niej) |
+| Tryb autoczytania (za listą sekcji) | Ta sama lista co w ⚙ → *Tryb autoczytania*: zmiana trybu na bieżąco (Ręcznie / Wynik / Myślenie / Na żywo) |
+| 🔊 / 🔇 (za trybem autoczytania) | Wyciszenie: 🔊 - Echo działa jak zwykle; po kliknięciu 🔇 - Echo samo milczy: nic nie czyta automatycznie i nie gra dźwięku wyniku, niezależnie od trybu autoczytania (tryb się nie zmienia). Wyciszenie w trakcie czytania od razu robi pauzę. ▶ dalej czyta |
 | ❮ i ❯ | Poprzednia i następna sekcja; w trakcie czytania od razu ją czytają. W trakcie czytania zatrzymują się na pierwszej i ostatniej sekcji; gdy czytanie jest zatrzymane, zawijają się (z pierwszej ❮ idzie na ostatnią, z ostatniej ❯ na pierwszą) |
 | ▶ / ⏸ | Czyta bieżącą sekcję od jej początku / pauzuje ją |
 | ⏹ | Zatrzymuje czytanie i wraca do pierwszej sekcji (wyszarzony, gdy nic nie jest czytane) |

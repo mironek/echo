@@ -8,6 +8,7 @@ export const ru: Messages = {
   'mode.thinking': 'Размышления',
   'mode.live': 'Live',
   'bar.start': 'Запустить',
+  'bar.readingMode': 'Чтение:',
   'bar.serverDown': 'речевой сервер не запущен',
   'bar.waitingForData': 'жду данные…',
   'onboarding.ready': 'Echo готово',
