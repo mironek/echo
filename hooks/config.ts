@@ -39,6 +39,14 @@ export const PREV_ICON = '❮'
 export const NEXT_ICON = '❯'
 export const STOP_ICON = '⏹\uFE0E'
 export const SETTINGS_ICON = '⚙'
+// Głośnik na pasku: gra - 🔊 (U+1F50A), wyciszony - 🔇 (U+1F507, już przekreślony). To emoji, więc kolor
+// (zielony / czerwony) działa tylko tam, gdzie czcionka rysuje je jednobarwnie.
+export const SOUND_ON_ICON = '🔊'
+export const SOUND_OFF_ICON = '🔇'
+export const SOUND_ON_COLOR = 'green'
+export const SOUND_OFF_COLOR = 'red'
+// Rozmiar ikony głośnika (w zwykłym rozmiarze tekstu symbol jest mało czytelny).
+export const SOUND_ICON_SIZE = 'heading'
 export const HELP_ICON = '?'
 // Stała szerokość pola na przycisk z jedną ikoną (⏹ ▶ ❮ ❯ ⚙ ?): ikona + margines przycisku.
 export const ICON_BUTTON_WIDTH = 4
@@ -57,8 +65,6 @@ export const PX_PER_CELL = 8
 // Ile znaków początku sekcji pokazuje lista sekcji (między ❮ i ❯); 0 = same numery. Etykiety mają stałą szerokość,
 // a zamknięta lista pokazuje etykietę wybranej opcji (API nie ma osobnego tekstu), więc to też szerokość na pasku.
 export const SECTION_PREVIEW_CHARS = 12
-// Zapas miejsca na liście sekcji ponad długość etykiety (strzałka listy i margines).
-export const SECTION_SELECT_EXTRA_WIDTH = 3
 // Ikony panelu języków: pobierz (strzałka w dół z kreską), usuń, w trakcie pobierania.
 export const DOWNLOAD_ICON = '⤓'
 // Znacznik domyślnego głosu języka i jego kolor (pomarańczowy z logo Echo).

@@ -47,9 +47,10 @@ export type EchoStatus = {
   error: string | null
   language: string
   speed: number
-  muted: boolean
   // Tryb czytania: manual, final, thinking, live.
   readingMode: string
+  // Wyciszenie (głośnik na pasku): Echo samo nic nie czyta ani nie gra dźwięku wyniku; ▶ działa.
+  muted?: boolean
   soundCues: boolean
   soundPack: string
   soundPacks: { id: string; name: string }[]

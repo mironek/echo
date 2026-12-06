@@ -8,6 +8,7 @@ export const pt: Messages = {
   'mode.thinking': 'Raciocínio',
   'mode.live': 'Live',
   'bar.start': 'Iniciar',
+  'bar.readingMode': 'Leitura:',
   'bar.serverDown': 'o servidor de voz não está ativo',
   'bar.waitingForData': 'aguardando dados…',
   'onboarding.ready': 'Echo está pronto',

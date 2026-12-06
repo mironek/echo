@@ -46,6 +46,11 @@ export const styles = {
   buttonGroup: { alignItems: 'center', gap: 0, flexShrink: 0 },
   // Miejsce o stałej szerokości na listę sekcji (szerokość podaje PlayerControls); lista przy lewej krawędzi, za ❮ ❯ (odstęp daje pasek).
   sectionSlot: { alignItems: 'center', justifyContent: 'flex-start', flexShrink: 0 },
+  // Pole głośnika: naturalna szerokość (większa ikona nie mieści się w stałym polu iconSlot i była ściskana).
+  soundSlot: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  // Etykieta i lista tuż obok siebie (np. „Czytanie:” i tryb autoczytania na pasku), z dodatkowym odstępem
+  // od poprzedniego elementu paska, żeby grupa nie zlewała się z listą sekcji.
+  labeledControl: { alignItems: 'center', gap: 0, flexShrink: 0, marginLeft: 1 },
   // Wiersz listy na całą szerokość: tekst przy lewej krawędzi, licznik lub przycisk przy prawej.
   listRow: { width: '100%', gap: 1, alignItems: 'center', justifyContent: 'space-between' },
   // Lewa, tekstowa część wiersza listy: zajmuje wolne miejsce, za długi tekst kończy się wielokropkiem.

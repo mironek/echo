@@ -8,6 +8,7 @@ export const uk: Messages = {
   'mode.thinking': 'Міркування',
   'mode.live': 'Live',
   'bar.start': 'Запустити',
+  'bar.readingMode': 'Читання:',
   'bar.serverDown': 'мовний сервер не запущено',
   'bar.waitingForData': 'чекаю на дані…',
   'onboarding.ready': 'Echo готове',

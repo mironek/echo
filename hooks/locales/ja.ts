@@ -8,6 +8,7 @@ export const ja: Messages = {
   'mode.thinking': '思考',
   'mode.live': 'ライブ',
   'bar.start': '起動',
+  'bar.readingMode': '読み上げ：',
   'bar.serverDown': '音声サーバーが動いていません',
   'bar.waitingForData': 'データを待っています…',
   'onboarding.ready': 'Echo の準備ができました',

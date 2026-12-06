@@ -124,11 +124,6 @@ export function readingModeOf(s: EchoStatus): (typeof READING_MODES)[number] {
   return READING_MODES.includes(s.readingMode as never) ? (s.readingMode as (typeof READING_MODES)[number]) : 'live'
 }
 
-// Szerokość etykiety listy sekcji w znakach: licznik „000/000” i (gdy włączony) odstęp z początkiem sekcji.
-export function sectionLabelWidth(): number {
-  return COUNTER_DIGITS * 2 + 1 + (SECTION_PREVIEW_CHARS > 0 ? 1 + SECTION_PREVIEW_CHARS : 0)
-}
-
 // Opcja listy sekcji: licznik i początek tekstu sekcji, zawsze tej samej szerokości (pasek nie skacze).
 export function sectionLabel(s: EchoStatus, index: number): string {
   const counter = sectionCounter(index, s.total)

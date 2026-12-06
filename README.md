@@ -93,7 +93,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | Key | Default | Meaning |
 |---|---|---|
 | `uiLanguage` | `"en"` | Echo interface language: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
-| `readingMode` | `"live"` | Reading mode: `manual`, `final` (the older `auto` also works), `thinking`, `live` |
+| `readingMode` | `"live"` | Auto-read mode: `manual`, `final` (the older `auto` also works), `thinking`, `live` |
 | `answerCue` | `true` | Play the **result** sound when Claude finishes (`true`/`false`; `false` keeps only the start and end sounds) |
 | `voice` | `"auto"` | Voice: `auto` (detects the language of the reply) or a language code, for example `pl` |
 | `fallbackLanguage` | `"system"` | Language used when Auto cannot detect the text: `system` (the system language, if it has an installed voice) or a language code |
@@ -134,6 +134,8 @@ The bar above the message box:
 | Element | What it does |
 |---|---|
 | Section list (e.g. 3/12 and the start of the section, right before ❮ ❯) | Picks a section: while reading, Echo reads it right away; otherwise it only selects it (▶ starts there) |
+| Auto-read mode (after the section list) | The same list as in ⚙ → *Auto-read mode*: change the mode on the fly (Manual / Final / Thinking / Live) |
+| 🔊 / 🔇 (after the auto-read mode) | Mute: 🔊 means Echo works as usual; click it and it turns into 🔇 - Echo stays silent on its own: it reads nothing automatically and plays no result sound, whatever the auto-read mode (the mode does not change). Muting while reading pauses at once. ▶ still reads |
 | ❮ and ❯ | Previous and next section; while reading, they read it right away. While reading they stop at the first and last section; when stopped, they wrap around (from the first ❮ goes to the last, from the last ❯ to the first) |
 | ▶ / ⏸ | Reads the current section from its start / pauses it |
 | ⏹ | Stops reading and goes back to the first section (dimmed when nothing is being read) |
