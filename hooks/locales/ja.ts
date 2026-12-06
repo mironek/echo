@@ -5,6 +5,7 @@ import type { Messages } from './en'
 export const ja: Messages = {
   'mode.manual': '手動',
   'mode.final': '結果',
+  'mode.thinking': '思考',
   'mode.live': 'ライブ',
   'bar.start': '起動',
   'bar.serverDown': '音声サーバーが動いていません',

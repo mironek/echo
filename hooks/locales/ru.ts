@@ -5,6 +5,7 @@ import type { Messages } from './en'
 export const ru: Messages = {
   'mode.manual': 'Вручную',
   'mode.final': 'Итог',
+  'mode.thinking': 'Размышления',
   'mode.live': 'Live',
   'bar.start': 'Запустить',
   'bar.serverDown': 'речевой сервер не запущен',

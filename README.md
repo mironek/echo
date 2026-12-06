@@ -93,7 +93,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | Key | Default | Meaning |
 |---|---|---|
 | `uiLanguage` | `"en"` | Echo interface language: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
-| `readingMode` | `"live"` | Reading mode: `manual`, `final` (the older `auto` also works), `live` |
+| `readingMode` | `"live"` | Reading mode: `manual`, `final` (the older `auto` also works), `thinking`, `live` |
 | `voice` | `"auto"` | Voice: `auto` (detects the language of the reply) or a language code, for example `pl` |
 | `fallbackLanguage` | `"system"` | Language used when Auto cannot detect the text: `system` (the system language, if it has an installed voice) or a language code |
 | `speed` | `1.0` | Reading speed, 0.8-2.0 |
@@ -136,7 +136,7 @@ The bar above the message box:
 | ▶ / ⏸ | Reads the current section from its start / pauses it |
 | ⏹ | Stops reading and goes back to the first section (dimmed when nothing is being read) |
 | Status (right, before ⚙) | While reading, an animated speech visualizer (Wave, Bars or Dot - choose in ⚙ → Visualizer); otherwise grey text: paused, ready, installing a voice |
-| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface, Version and Check for updates; **Reading**: Voice, + Add voice, Speaker, Speed, Reading mode (Manual / Final / Live, see "When Echo reads" below), Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
+| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface, Version and Check for updates; **Reading**: Voice, + Add voice, Speaker, Speed, Reading mode (Manual / Final / Thinking / Live, see "When Echo reads" below), Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
 | Voice | **Auto** (detects the language of the reply) or a specific language and voice, for example "Polish: Bass"; the change applies immediately |
 | Speaker | Appears under Voice when the chosen model has several speakers (for example Semaine: Obadiah, Poppy…) |
 | + Add voice (under Voice) | Switches to the languages pane (the settings pane closes; reopen it with ⚙) |
@@ -156,6 +156,7 @@ A section is one paragraph, heading, list item (nested ones too) or table row - 
 |---|---|
 | **Live** | Every message from Claude is read as soon as it appears. If another one arrives while reading, Echo reads it after the current one - in order, without skipping. A quiet sound separates the messages |
 | **Final** | While Claude works, nothing is read on its own, but the sections are collected and you can play them with ▶. When Claude finishes, Echo starts reading from the **first section of the final answer** - the text written after the last tool use, that is the summary with the results (with no tools: from section 1). Earlier sections stay: go back to them with ❮. An interrupted answer (for example when you stop Claude) is not read on its own |
+| **Thinking** | Echo reads only what Claude writes **while working**: a message is read once a tool use follows it, so it is certain it is not the final answer. When Claude finishes, the final answer is not read: Echo plays the **result** sound (after finishing the message it is reading) and ▶ waits at the first section of the answer |
 | **Manual** | Echo never reads on its own. ▶ reads from the current section to the end of the queue - at any time when there are sections, also while Claude is working |
 
 After a pause (⏸) new messages are only added to the queue; resume with ▶. The last answer is remembered separately for each chat (see "Answer memory" below).
@@ -178,9 +179,10 @@ Sounds mark the **start and end of reading**, not every section:
 
 - **start** (rising tones) - Echo starts reading after silence,
 - **end** (falling tones) - the queue is finished or reading was paused or stopped,
-- **between messages** (a single, quieter tone) - only in Live mode, when Echo moves on to Claude's next message.
+- **between messages** (a single, quieter tone) - only in Live mode, when Echo moves on to Claude's next message,
+- **result** (three rising tones) - only in Thinking mode, when Claude finished and the answer is ready to play with ▶.
 
-In ⚙, the **Sounds** list lets you choose a set: **Soft** (default), **Bell** or **Drop** - you hear a sample when you pick one - or **Off** to read without sounds. The files `sounds/<set>/start.wav`, `end.wav` and `between.wav` are in the plugin's data folder; the server creates missing ones itself, and you can replace them with your own.
+In ⚙, the **Sounds** list lets you choose a set: **Soft** (default), **Bell** or **Drop** - you hear a sample when you pick one - or **Off** to read without sounds. The files `sounds/<set>/start.wav`, `end.wav`, `between.wav` and `answer.wav` are in the plugin's data folder; the server creates missing ones itself, and you can replace them with your own.
 
 ### Visualizer
 

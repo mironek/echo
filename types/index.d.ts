@@ -46,6 +46,8 @@ export type EchoStatus = {
   muted: boolean
   autoRead: boolean
   liveRead: boolean
+  // Tryb Myślenie (starszy serwer go nie podaje).
+  thinkingRead?: boolean
   soundCues: boolean
   soundPack: string
   soundPacks: { id: string; name: string }[]

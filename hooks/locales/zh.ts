@@ -5,6 +5,7 @@ import type { Messages } from './en'
 export const zh: Messages = {
   'mode.manual': '手动',
   'mode.final': '结果',
+  'mode.thinking': '思考',
   'mode.live': '实时',
   'bar.start': '启动',
   'bar.serverDown': '语音服务器未运行',

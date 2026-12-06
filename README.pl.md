@@ -93,7 +93,7 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | Klucz | Domyślnie | Znaczenie |
 |---|---|---|
 | `uiLanguage` | `"en"` | Język interfejsu Echo: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
-| `readingMode` | `"live"` | Tryb czytania: `manual` (Ręcznie), `final` (Wynik; dawne `auto` też działa), `live` |
+| `readingMode` | `"live"` | Tryb czytania: `manual` (Ręcznie), `final` (Wynik; dawne `auto` też działa), `thinking` (Myślenie), `live` |
 | `voice` | `"auto"` | Głos: `auto` (rozpoznaje język odpowiedzi) albo kod języka, np. `pl` |
 | `fallbackLanguage` | `"system"` | Język, gdy Auto nie rozpozna tekstu: `system` (język systemu, jeśli ma zainstalowany głos) albo kod języka |
 | `speed` | `1.0` | Tempo czytania, 0.8-2.0 |
@@ -136,7 +136,7 @@ Pasek nad polem wiadomości:
 | ▶ / ⏸ | Czyta bieżącą sekcję od jej początku / pauzuje ją |
 | ⏹ | Zatrzymuje czytanie i wraca do pierwszej sekcji (wyszarzony, gdy nic nie jest czytane) |
 | Status (po prawej, przed ⚙) | W trakcie czytania animowana wizualizacja mowy (Fala, Słupki albo Kropka - wybór w ⚙ → Wizualizacja); poza czytaniem szary tekst: pauza, gotowy, instalacja głosu |
-| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs, Wersja i Sprawdź aktualizacje; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb czytania (Ręcznie / Wynik / Na żywo, opis w „Kiedy Echo czyta” poniżej), Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
+| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs, Wersja i Sprawdź aktualizacje; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb czytania (Ręcznie / Wynik / Myślenie / Na żywo, opis w „Kiedy Echo czyta” poniżej), Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
 | Głos | **Auto** (rozpoznaje język odpowiedzi) albo konkretny język i głos, np. „Polski: Bass”; zmiana działa od razu |
 | Lektor | Pojawia się pod listą Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
 | + Dodaj głos (pod Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
@@ -156,6 +156,7 @@ Sekcja to jeden akapit, nagłówek, punkt listy (także zagnieżdżony) albo wie
 |---|---|
 | **Na żywo** (Live) | Każda wiadomość Claude'a jest czytana od razu, gdy się pojawi. Jeśli w trakcie czytania przyjdzie następna, Echo przeczyta ją po skończeniu bieżącej - po kolei, bez pomijania. Kolejne wiadomości oddziela cichy sygnał |
 | **Wynik** | W trakcie pracy Claude'a nic nie jest czytane samo, ale sekcje się zbierają i możesz je puścić przyciskiem ▶. Gdy Claude skończy, Echo zaczyna czytać od **pierwszej sekcji ostatniej odpowiedzi** - tekstu napisanego po ostatnim użyciu narzędzia, czyli podsumowania z wynikami (bez narzędzi: od sekcji 1). Wcześniejsze sekcje zostają: wrócisz do nich przyciskiem ❮. Przerwana odpowiedź (np. gdy zatrzymasz Claude'a) nie jest czytana sama |
+| **Myślenie** | Echo czyta tylko to, co Claude pisze **w trakcie pracy**: wiadomość jest czytana, gdy po niej przyjdzie użycie narzędzia, więc wiadomo, że to nie jest ostateczna odpowiedź. Gdy Claude skończy, odpowiedzi nie czyta: gra dźwięk **wyniku** (po dokończeniu czytanej wiadomości), a ▶ czeka na pierwszej sekcji odpowiedzi |
 | **Ręcznie** | Echo nic nie czyta samo. ▶ czyta od bieżącej sekcji do końca kolejki - w każdej chwili, gdy są sekcje, także w trakcie pracy Claude'a |
 
 Po pauzie (⏸) nowe wiadomości tylko dopisują się do kolejki; czytanie wznowisz przyciskiem ▶. Ostatnia odpowiedź zostaje zapamiętana osobno dla każdego czatu (zob. „Pamięć odpowiedzi” niżej).
@@ -178,9 +179,10 @@ Dźwięki oznaczają **początek i koniec czytania**, a nie każdą sekcję:
 
 - **początek** (rosnące tony) - Echo zaczyna czytać po ciszy,
 - **koniec** (opadające tony) - kolejka się skończyła albo czytanie przerwała pauza lub stop,
-- **między wiadomościami** (jeden, cichszy ton) - tylko w trybie Live, gdy Echo przechodzi do następnej wiadomości Claude'a.
+- **między wiadomościami** (jeden, cichszy ton) - tylko w trybie Live, gdy Echo przechodzi do następnej wiadomości Claude'a,
+- **wynik** (trzy rosnące tony) - tylko w trybie Myślenie, gdy Claude skończył i odpowiedź czeka na ▶.
 
-W ⚙ na liście **Dźwięki** wybierzesz zestaw: **Delikatny** (domyślny), **Dzwonek** lub **Kropla** - po wyborze usłyszysz próbkę - albo **Wyłącz**, żeby czytać bez dźwięków. Pliki `sounds/<zestaw>/start.wav`, `end.wav` i `between.wav` leżą w folderze danych wtyczki; serwer tworzy brakujące sam, a możesz je podmienić na własne.
+W ⚙ na liście **Dźwięki** wybierzesz zestaw: **Delikatny** (domyślny), **Dzwonek** lub **Kropla** - po wyborze usłyszysz próbkę - albo **Wyłącz**, żeby czytać bez dźwięków. Pliki `sounds/<zestaw>/start.wav`, `end.wav`, `between.wav` i `answer.wav` leżą w folderze danych wtyczki; serwer tworzy brakujące sam, a możesz je podmienić na własne.
 
 ### Wizualizacja
 

@@ -280,7 +280,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
           key="reading-mode"
           options={READING_MODES.map(mode => ({ value: mode, label: t(`mode.${mode}`) }))}
           value={readingModeOf(s)}
-          onSelect={mode => void control($, '/config', { autoRead: mode !== 'manual', liveRead: mode === 'live' })}
+          onSelect={mode => void control($, '/config', { autoRead: mode !== 'manual', liveRead: mode === 'live', thinkingRead: mode === 'thinking' })}
         />,
       ])}
       {SettingsRow(ui, 'indicator-row', labels.indicator, labelWidth, [

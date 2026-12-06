@@ -54,9 +54,10 @@ def defaultConfig(systemLanguage):
         "fallbackLanguage": systemLanguage if fallback == "system" else fallback,
         "speed": float(startup.get("speed", 1.0)),
         "muted": False,
-        # „final” (Wynik) - dawniej „auto”; obie nazwy działają.
-        "autoRead": mode in ("final", "auto", "live"),
+        # „final” (Wynik) - dawniej „auto”; obie nazwy działają. „thinking” (Myślenie) czyta tylko myślenie.
+        "autoRead": mode in ("final", "auto", "live", "thinking"),
         "liveRead": mode == "live",
+        "thinkingRead": mode == "thinking",
         "soundCues": sounds != "off",
         "soundPack": sounds if sounds != "off" else "soft",
         "voiceForLanguage": {},

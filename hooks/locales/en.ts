@@ -6,6 +6,7 @@ export const en = {
   // Pasek (tryb czytania: ręcznie / po zakończeniu pracy / na bieżąco)
   'mode.manual': 'Manual',
   'mode.final': 'Final',
+  'mode.thinking': 'Thinking',
   'mode.live': 'Live',
   'bar.start': 'Start',
   'bar.serverDown': 'speech server is not running',

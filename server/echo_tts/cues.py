@@ -1,4 +1,5 @@
-"""Sygnały dźwiękowe: początek i koniec czytania oraz cichy sygnał między wiadomościami w trybie Live.
+"""Sygnały dźwiękowe: początek i koniec czytania, cichy sygnał między wiadomościami w trybie Live
+oraz potrójny sygnał „wynik” w trybie Myślenie (koniec myślenia, czeka odpowiedź).
 
 Pliki wav są generowane przy starcie (proste sinusy z obwiednią). Własne pliki
 podmienione w folderze sounds/ nie są nadpisywane.
@@ -19,6 +20,7 @@ BELL_PARTIALS = [(1.0, 1.0), (2.0, 0.25), (3.0, 0.08)]
 # (częstotliwość Hz, start s, długość s, tempo wygasania, harmoniczne, glissando do Hz albo None).
 # Sygnał końca gra te same nuty w odwróconej kolejności wysokości (glissando w drugą stronę).
 # Sygnał między wiadomościami to jedna cichsza, krótsza nuta zestawu.
+# Sygnał „wynik” (tryb Myślenie) to trzy nuty zestawu: koniec myślenia, czeka odpowiedź.
 CUE_PACKS = {
     "soft": {
         "name": "Delikatny",
@@ -26,6 +28,12 @@ CUE_PACKS = {
         "notes": [(659.25, 0.0, 0.16, 18, [(1.0, 1.0)], None), (880.0, 0.07, 0.16, 18, [(1.0, 1.0)], None)],
         "betweenVolume": 0.07,
         "between": [(783.99, 0.0, 0.12, 24, [(1.0, 1.0)], None)],
+        # „Ta-da”: trzy nuty w górę, ostatnia wybrzmiewa dłużej.
+        "answer": [
+            (659.25, 0.0, 0.2, 18, [(1.0, 1.0)], None),
+            (880.0, 0.08, 0.2, 18, [(1.0, 1.0)], None),
+            (1108.73, 0.16, 0.28, 14, [(1.0, 1.0)], None),
+        ],
     },
     "bell": {
         "name": "Dzwonek",
@@ -37,6 +45,12 @@ CUE_PACKS = {
         ],
         "betweenVolume": 0.05,
         "between": [(1318.5, 0.0, 0.25, 14, BELL_PARTIALS, None)],
+        # Trzy dzwonki w górę, kończące się wysokim, długim tonem.
+        "answer": [
+            (1318.5, 0.0, 0.35, 10, BELL_PARTIALS, None),
+            (1568.0, 0.07, 0.35, 10, BELL_PARTIALS, None),
+            (2093.0, 0.16, 0.55, 8, BELL_PARTIALS, None),
+        ],
     },
     "drop": {
         "name": "Kropla",
@@ -44,15 +58,21 @@ CUE_PACKS = {
         "notes": [(520.0, 0.0, 0.14, 22, [(1.0, 1.0)], 880.0)],
         "betweenVolume": 0.08,
         "between": [(700.0, 0.0, 0.08, 30, [(1.0, 1.0)], 800.0)],
+        # Trzy krople, każda wyżej od poprzedniej.
+        "answer": [
+            (520.0, 0.0, 0.12, 24, [(1.0, 1.0)], 880.0),
+            (600.0, 0.12, 0.12, 24, [(1.0, 1.0)], 1000.0),
+            (700.0, 0.24, 0.16, 20, [(1.0, 1.0)], 1150.0),
+        ],
     },
 }
-CUE_KINDS = ("start", "end", "between")
+CUE_KINDS = ("start", "end", "between", "answer")
 
 
 def cueNotes(pack, kind):
-    """Zwraca nuty sygnału początku, końca (odwrócone wysokości) albo sygnału między wiadomościami."""
-    if kind == "between":
-        return CUE_PACKS[pack]["between"]
+    """Zwraca nuty sygnału początku, końca (odwrócone wysokości), między wiadomościami albo „wynik”."""
+    if kind in ("between", "answer"):
+        return CUE_PACKS[pack][kind]
     notes = CUE_PACKS[pack]["notes"]
     if kind == "start":
         return notes

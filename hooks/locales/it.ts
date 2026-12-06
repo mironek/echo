@@ -5,6 +5,7 @@ import type { Messages } from './en'
 export const it: Messages = {
   'mode.manual': 'Manuale',
   'mode.final': 'Risultato',
+  'mode.thinking': 'Ragionamento',
   'mode.live': 'Live',
   'bar.start': 'Avvia',
   'bar.serverDown': 'il server vocale non è attivo',

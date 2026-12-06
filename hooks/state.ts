@@ -11,7 +11,7 @@ import { DEFAULT_UI_LANGUAGE, useUiLanguage } from './i18n'
 const UI_LANGUAGE_STORE_KEY = 'uiLanguage'
 
 // Ostatni stan serwera mowy; null, gdy serwer nie odpowiada.
-const status = atom({ plugin: 'echo', key: 'status' } as const, null, { shape: 'status-13' })
+const status = atom({ plugin: 'echo', key: 'status' } as const, null, { shape: 'status-14' })
 // Katalog języków i głosów do panelu języków.
 const catalog = atom({ plugin: 'echo', key: 'catalog' } as const, [], { shape: 'catalog-3' })
 // Kod języka rozwiniętego w panelu języków ('' = żaden).
