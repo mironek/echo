@@ -34,6 +34,8 @@ PROMPT_NAMES = ("Prompt",)
 SEND_BUTTON_NAMES = ("Send", "Send message", "Submit")
 # Program okna Claude.
 CLAUDE_PROCESS_NAME = "claude.exe"
+# Klasa okna treści Chromium (przyjmuje kliknięcia także wtedy, gdy okno Claude jest zasłonięte).
+RENDER_WIDGET_CLASS = "Chrome_RenderWidgetHostHWND"
 # Po tylu sekundach drugie szukanie (Chromium włącza drzewo dostępności dopiero po pierwszym pytaniu).
 FIRST_SEARCH_RETRY_SECONDS = 0.3
 
@@ -66,6 +68,13 @@ VK_RETURN = 0x0D
 ENTER_DOWN_PARAM = 0x001C0001
 ENTER_UP_PARAM = 0xC01C0001
 
+EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+user32.EnumWindows.argtypes = (EnumWindowsProc, wintypes.LPARAM)
+user32.EnumChildWindows.argtypes = (wintypes.HWND, EnumWindowsProc, wintypes.LPARAM)
+user32.IsWindowVisible.argtypes = (wintypes.HWND,)
+user32.IsIconic.argtypes = (wintypes.HWND,)
+user32.GetClassNameW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+
 oleaut32.SysAllocString.restype = ctypes.c_void_p
 oleaut32.SysAllocString.argtypes = (ctypes.c_wchar_p,)
 oleaut32.SysFreeString.argtypes = (ctypes.c_void_p,)
@@ -94,6 +103,37 @@ def foregroundClaudeWindow():
         return None
     root = user32.GetAncestor(hwnd, GA_ROOT) or hwnd
     return root if processFileName(windowProcessId(root)) == CLAUDE_PROCESS_NAME else None
+
+
+def backgroundClaudeWindow():
+    """Główne okno aplikacji Claude widoczne na ekranie (także zasłonięte, nie zminimalizowane) albo None."""
+    found = []
+
+    def visit(hwnd, _):
+        if user32.IsWindowVisible(hwnd) and not user32.IsIconic(hwnd) \
+                and processFileName(windowProcessId(hwnd)) == CLAUDE_PROCESS_NAME:
+            found.append(hwnd)
+            return False
+        return True
+
+    user32.EnumWindows(EnumWindowsProc(visit), 0)
+    return found[0] if found else None
+
+
+def renderWidget(hwnd):
+    """Okno treści Chromium (Chrome_RenderWidgetHostHWND) w oknie Claude: cel kliknięć, gdy przycisk jest zasłonięty."""
+    found = []
+
+    def visit(child, _):
+        name = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(child, name, 64)
+        if name.value == RENDER_WIDGET_CLASS and user32.IsWindowVisible(child):
+            found.append(child)
+            return False
+        return True
+
+    user32.EnumChildWindows(hwnd, EnumWindowsProc(visit), 0)
+    return found[0] if found else None
 
 
 def makeLParam(x, y):
@@ -194,13 +234,17 @@ class ClaudeWindow:
         target = user32.WindowFromPoint(wintypes.POINT(*center))
         return target if target and windowProcessId(target) == windowProcessId(hwnd) else None
 
-    def pressMic(self, hwnd):
+    def pressMic(self, hwnd, allowCovered=False):
         """Włącza dyktowanie kliknięciem w przycisk mikrofonu; zwraca, czy się udało.
+
+        allowCovered - tryb globalny: gdy przycisk zasłania inne okno, kliknięcie idzie do okna treści Claude.
 
         Kliknięcie, a nie przytrzymanie: przytrzymanie komunikatami psuje każdy ruch prawdziwej myszy nad oknem
         (Chromium uznaje wtedy przycisk za puszczony). Kliknięty mikrofon nagrywa do kliknięcia w „Stop dictation”."""
         center = self.micCenter(hwnd)
         target = self.visibleTarget(hwnd, center) if center else None
+        if not target and center and allowCovered:
+            target = renderWidget(hwnd)
         if not target:
             return False
         self.clickAt(target, center)

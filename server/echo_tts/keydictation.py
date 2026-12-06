@@ -7,6 +7,8 @@
   gdy tekst z dyktowania przestanie się zmieniać. Klawisz wysyłania można w trakcie wcisnąć i puścić (rozmyślić się).
 - Start tylko wtedy, gdy Claude jest na wierzchu i widać pole wiadomości z przyciskiem dyktowania. W trakcie
   nagrywania można przejść do innych okien: liczy się tylko puszczenie klawisza.
+- Tryb globalny (dictationScope "global"): klawisz działa w każdym programie; nagrywa okno Claude w tle (widoczne
+  na ekranie, także zasłonięte, nie zminimalizowane). Kliknięcia idą komunikatami, więc fokus zostaje w programie.
 - Klawisz dyktowania, który nie jest modyfikatorem (np. „/”), w oknie Claude jest zatrzymywany; krótkie stuknięcie
   oddaje go (wstrzyknięte naciśnięcie, więc znak się wpisuje), a inny klawisz naciśnięty przy wciśniętym klawiszu
   dyktowania (szybkie pisanie) wpisuje najpierw ten znak, potem nowy klawisz. Przytrzymanie: nic się nie wpisuje.
@@ -22,7 +24,7 @@ import threading
 import time
 from ctypes import wintypes
 
-from .claudewindow import ClaudeWindow, foregroundClaudeWindow
+from .claudewindow import ClaudeWindow, backgroundClaudeWindow, foregroundClaudeWindow
 from .wincom import user32
 
 # Klawisz trzymany dłużej niż tyle sekund zaczyna nagrywanie (krótsze naciśnięcie nic nie robi).
@@ -166,6 +168,8 @@ class KeyDictation:
         self.isEnabled = False
         self.dictationKey = DEFAULT_DICTATION_KEY
         self.sendKey = DEFAULT_SEND_KEY
+        # Tryb globalny: klawisz działa także wtedy, gdy na wierzchu jest inny program.
+        self.isGlobal = False
         # Który klawisz jest przypisywany („key” albo „send”) i do kiedy.
         self.captureTarget = None
         self.captureUntil = 0.0
@@ -192,6 +196,7 @@ class KeyDictation:
         self.isEnabled = bool(config.get("keyDictation", False))
         self.dictationKey = int(config.get("dictationKey", DEFAULT_DICTATION_KEY))
         self.sendKey = int(config.get("dictationSendKey", DEFAULT_SEND_KEY))
+        self.isGlobal = config.get("dictationScope", "claude") == "global"
 
     @property
     def capturing(self):
@@ -216,6 +221,7 @@ class KeyDictation:
             "dictationKeyName": keyName(self.dictationKey),
             "dictationSendKey": self.sendKey,
             "dictationSendKeyName": keyName(self.sendKey),
+            "dictationScope": "global" if self.isGlobal else "claude",
             "capturingKey": self.capturing,
         }
 
@@ -292,7 +298,7 @@ class KeyDictation:
             self.isKeyDown = True
             self.events.put(("down", vk, False))
             # Modyfikatory przechodzą zawsze; inne klawisze zatrzymujemy w Claude i w trakcie sekwencji.
-            if vk not in MODIFIER_KEYS and (self.isSequenceActive or foregroundClaudeWindow()):
+            if vk not in MODIFIER_KEYS and (self.isSequenceActive or self.isGlobal or foregroundClaudeWindow()):
                 self.suppressedKeys.add(vk)
                 self.pendingTap = (vk, data.scanCode, bool(data.flags & LLKHF_EXTENDED))
                 return True
@@ -333,7 +339,7 @@ class KeyDictation:
                     self.assignKey(vk)
                     continue
                 if kind == "down" and state == "idle":
-                    hwnd = foregroundClaudeWindow()
+                    hwnd = foregroundClaudeWindow() or (backgroundClaudeWindow() if self.isGlobal else None)
                     if hwnd:
                         state, deadline = "pressed", time.time() + HOLD_SECONDS
                 elif kind == "up" and state in ("pressed", "cancelled"):
@@ -359,12 +365,13 @@ class KeyDictation:
                     state = "cancelled"
                 elif kind == "timer" and state == "pressed":
                     state = "cancelled"
-                    if hwnd == foregroundClaudeWindow() and self.isKeyDown:
+                    isWindowReady = hwnd == foregroundClaudeWindow() or (self.isGlobal and user32.IsWindow(hwnd))
+                    if isWindowReady and self.isKeyDown:
                         # Nagrywanie: zatrzymany znak klawisza dyktowania już się nie wpisze.
                         self.pendingTap = None
                         # Tekst przed nagraniem: po nim poznajemy, czy dyktowanie już coś dopisało.
                         textBefore = window.promptText(hwnd)
-                        if window.pressMic(hwnd):
+                        if window.pressMic(hwnd, allowCovered=self.isGlobal):
                             state, recordingStartedAt = "recording", time.time()
                             self.recordingNumber += 1
                             self.log("KEYDICT  recording")

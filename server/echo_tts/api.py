@@ -98,6 +98,7 @@ def statusPayload(server, sessionId):
         "pathReading": config.get("pathReading", "descriptive"),
         "linkReading": config.get("linkReading", "descriptive"),
         "announceLinks": config.get("announceLinks", True),
+        "answerCue": config.get("answerCue", True),
         "englishPronunciation": config.get("englishPronunciation", True),
         "readingIndicator": config.get("readingIndicator", "italic"),
         "reading": speaker.readingKeys() if isLoaded else None,
@@ -301,7 +302,10 @@ class Handler(BaseHTTPRequestHandler):
             speaker.markToolUse(loadConfig()["readingMode"])
         elif route == "/turn/end":
             # Zakończona odpowiedź (nie przerwana): sygnał wyniku i - w trybie Wynik - czytanie ostatniej odpowiedzi.
-            speaker.endTurn(loadConfig()["readingMode"], isAnswer=body.get("reason", "answer") == "answer")
+            config = loadConfig()
+            speaker.endTurn(
+                config["readingMode"], isAnswer=body.get("reason", "answer") == "answer", withAnswerCue=config["answerCue"]
+            )
         elif route == "/log":
             # Zdarzenia moda (pytanie, wiadomość, koniec tury) trafiają do tego samego logu co czytanie.
             logReading(f"MOD      {body.get('event', '?')}: {body.get('detail', '')}")

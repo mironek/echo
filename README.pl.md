@@ -94,6 +94,7 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 |---|---|---|
 | `uiLanguage` | `"en"` | Język interfejsu Echo: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
 | `readingMode` | `"live"` | Tryb czytania: `manual` (Ręcznie), `final` (Wynik; dawne `auto` też działa), `thinking` (Myślenie), `live` |
+| `answerCue` | `true` | Dźwięk **wyniku** na koniec pracy Claude'a (`true`/`false`; `false` = tylko dźwięki startu i końca) |
 | `voice` | `"auto"` | Głos: `auto` (rozpoznaje język odpowiedzi) albo kod języka, np. `pl` |
 | `fallbackLanguage` | `"system"` | Język, gdy Auto nie rozpozna tekstu: `system` (język systemu, jeśli ma zainstalowany głos) albo kod języka |
 | `speed` | `1.0` | Tempo czytania, 0.8-2.0 |
@@ -107,6 +108,7 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | `keyDictation` | `false` | Dyktowanie z klawisza w aplikacji Claude (Windows) |
 | `dictationKey` | `163` | Kod tego klawisza (kod wirtualnego klawisza Windows; `163` = prawy Ctrl) |
 | `dictationSendKey` | `161` | Klawisz trzymany przy puszczeniu klawisza dyktowania, żeby wysłać wiadomość (`161` = prawy Shift, `16` = dowolny Shift) |
+| `dictationScope` | `"claude"` | Gdzie działa klawisz dyktowania: `claude` (tylko gdy aplikacja Claude jest na wierzchu) albo `global` (w każdym programie; okno Claude musi być na ekranie, może być zasłonięte, ale nie zminimalizowane) |
 | `englishPronunciation` | `true` | Angielskie słowa (kod, nazwy plików, opisy linków, angielskie zdania, częste angielskie słowa) czytane polskim głosem z angielską wymową (`true`/`false`; na razie tylko po polsku) |
 | `visualizerColor` | `"orange"` | Kolor wizualizacji: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` albo własny `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Głosy pobierane przy pierwszym uruchomieniu (klucze z katalogu Piper) |
@@ -136,7 +138,7 @@ Pasek nad polem wiadomości:
 | ▶ / ⏸ | Czyta bieżącą sekcję od jej początku / pauzuje ją |
 | ⏹ | Zatrzymuje czytanie i wraca do pierwszej sekcji (wyszarzony, gdy nic nie jest czytane) |
 | Status (po prawej, przed ⚙) | W trakcie czytania animowana wizualizacja mowy (Fala, Słupki albo Kropka - wybór w ⚙ → Wizualizacja); poza czytaniem szary tekst: pauza, gotowy, instalacja głosu |
-| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs, Wersja i Sprawdź aktualizacje; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb czytania (Ręcznie / Wynik / Myślenie / Na żywo, opis w „Kiedy Echo czyta” poniżej), Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
+| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs, Wersja i Sprawdź aktualizacje; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb autoczytania (Ręcznie / Wynik / Myślenie / Na żywo, opis w „Kiedy Echo czyta” poniżej), Dźwięk wyniku, Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
 | Głos | **Auto** (rozpoznaje język odpowiedzi) albo konkretny język i głos, np. „Polski: Bass”; zmiana działa od razu |
 | Lektor | Pojawia się pod listą Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
 | + Dodaj głos (pod Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
@@ -167,9 +169,10 @@ Po pauzie (⏸) nowe wiadomości tylko dopisują się do kolejki; czytanie wznow
 
 Gdy dyktujesz w aplikacji Claude (przycisk mikrofonu), Echo **od razu wstrzymuje czytanie**, bez dźwięku końca - inaczej dyktowanie złapałoby głos Echo. Bieżąca sekcja zostaje, więc ▶ ją wznowi.
 
-**Dyktowanie z klawisza** (⚙ → **Dyktowanie**: *Dyktowanie z klawisza*, *Przytrzymaj klawisz*, *Wyślij z klawiszem*; domyślnie wyłączone): przytrzymaj klawisz (domyślnie **prawy Ctrl**), żeby dyktować, puść, żeby skończyć - tekst zostaje w polu wiadomości. **Nagraj i wyślij**: trzymaj klawisz wysyłania (domyślnie **prawy Shift**) w chwili puszczenia klawisza dyktowania - Echo czeka na tekst z dyktowania i wysyła wiadomość. Klawisz wysyłania możesz w trakcie dyktowania wcisnąć i puścić (rozmyślić się); liczy się jego stan przy puszczeniu, a puszczenie obu klawiszy naraz (klawisz wysyłania do 0,4 s wcześniej) też wysyła. Wysyłane jest to, co jest w polu wiadomości, także gdy nic nowego nie zostało podyktowane; pusta wiadomość nie jest wysyłana.
+**Dyktowanie z klawisza** (⚙ → **Dyktowanie**: *Dyktowanie z klawisza*, *Przytrzymaj klawisz*, *Wyślij z klawiszem*, *Wykrywanie wciśnięcia*; domyślnie wyłączone): przytrzymaj klawisz (domyślnie **prawy Ctrl**), żeby dyktować, puść, żeby skończyć - tekst zostaje w polu wiadomości. **Nagraj i wyślij**: trzymaj klawisz wysyłania (domyślnie **prawy Shift**) w chwili puszczenia klawisza dyktowania - Echo czeka na tekst z dyktowania i wysyła wiadomość. Klawisz wysyłania możesz w trakcie dyktowania wcisnąć i puścić (rozmyślić się); liczy się jego stan przy puszczeniu, a puszczenie obu klawiszy naraz (klawisz wysyłania do 0,4 s wcześniej) też wysyła. Wysyłane jest to, co jest w polu wiadomości, także gdy nic nowego nie zostało podyktowane; pusta wiadomość nie jest wysyłana.
 
 - Klawisz włącza dyktowanie tylko wtedy, gdy aplikacja Claude jest na wierzchu i otwarty jest czat z polem wiadomości (nie w Plugins, ustawieniach ani wyszukiwaniu). W trakcie nagrywania możesz przejść do innych okien - liczy się tylko puszczenie klawisza.
+- **Wykrywanie wciśnięcia** → *Globalnie*: klawisz działa w każdym programie (przeglądarka, edytor). Echo nagrywa w oknie Claude w tle, a program, w którym jesteś, nie traci fokusu. Okno Claude musi być na ekranie z otwartym czatem - może być zasłonięte innymi oknami, ale nie zminimalizowane.
 - Klawisz dyktowania, który wpisuje znak (np. `/` albo `~`), nadal go wpisuje: krótkie stuknięcie oddaje znak, tak samo szybkie pisanie (`/e` bez puszczenia `/`); dyktowanie włącza tylko przytrzymanie.
 - Krótkie stuknięcie nigdy nic nie nagrywa. Inny klawisz (poza klawiszem wysyłania) naciśnięty przed startem nagrywania albo w jego pierwszej sekundzie (np. Ctrl+C) oznacza zwykły skrót: nic nie zostaje nagrane ani wysłane.
 - **Zmień** przypisuje klawisz (dyktowania albo wysyłania): naciśnij go (Esc anuluje). Nie można użyć liter, cyfr, Enter, Spacji, Esc, Tab ani klawiszy Windows.
@@ -182,7 +185,7 @@ Dźwięki oznaczają **początek i koniec czytania**, a nie każdą sekcję:
 - **początek** (rosnące tony) - Echo zaczyna czytać po ciszy,
 - **koniec** (opadające tony) - kolejka się skończyła albo czytanie przerwała pauza lub stop,
 - **między wiadomościami** (jeden, cichszy ton) - tylko w trybie Live, gdy Echo przechodzi do następnej wiadomości Claude'a,
-- **wynik** (trzy rosnące tony) - Claude skończył pracę: w trybach Na żywo i Wynik gra zamiast dźwięku początku (albo między wiadomościami) tuż przed ostatnią odpowiedzią; w trybach Ręcznie i Myślenie gra sam (po dokończeniu czytania), a ▶ czeka na odpowiedzi. Nie gra przy przechodzeniu między sekcjami ani gdy Claude został przerwany.
+- **wynik** (trzy rosnące tony) - Claude skończył pracę: w trybach Na żywo i Wynik gra zamiast dźwięku początku (albo między wiadomościami) tuż przed ostatnią odpowiedzią; w trybach Ręcznie i Myślenie gra sam (po dokończeniu czytania), a ▶ czeka na odpowiedzi. Nie gra przy przechodzeniu między sekcjami ani gdy Claude został przerwany. Wyłączysz go w ⚙ → **Dźwięk wyniku**: wtedy ostatnia odpowiedź zaczyna się zwykłym dźwiękiem początku, a czytanie kończy dźwiękiem końca.
 
 W ⚙ na liście **Dźwięki** wybierzesz zestaw: **Delikatny** (domyślny), **Dzwonek** lub **Kropla** - po wyborze usłyszysz próbkę - albo **Wyłącz**, żeby czytać bez dźwięków. Pliki `sounds/<zestaw>/start.wav`, `end.wav`, `between.wav` i `answer.wav` leżą w folderze danych wtyczki; serwer tworzy brakujące sam, a możesz je podmienić na własne.
 

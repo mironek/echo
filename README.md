@@ -94,6 +94,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 |---|---|---|
 | `uiLanguage` | `"en"` | Echo interface language: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
 | `readingMode` | `"live"` | Reading mode: `manual`, `final` (the older `auto` also works), `thinking`, `live` |
+| `answerCue` | `true` | Play the **result** sound when Claude finishes (`true`/`false`; `false` keeps only the start and end sounds) |
 | `voice` | `"auto"` | Voice: `auto` (detects the language of the reply) or a language code, for example `pl` |
 | `fallbackLanguage` | `"system"` | Language used when Auto cannot detect the text: `system` (the system language, if it has an installed voice) or a language code |
 | `speed` | `1.0` | Reading speed, 0.8-2.0 |
@@ -107,6 +108,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | `keyDictation` | `false` | Hold-to-talk key for dictation in the Claude app (Windows) |
 | `dictationKey` | `163` | Key code of that key (Windows virtual-key code; `163` = Right Ctrl) |
 | `dictationSendKey` | `161` | Key held when releasing the dictation key to send the message (`161` = Right Shift, `16` = either Shift) |
+| `dictationScope` | `"claude"` | Where the dictation key works: `claude` (only when the Claude app is in front) or `global` (in any program; the Claude window must be on screen, it can be covered but not minimized) |
 | `englishPronunciation` | `true` | Read English words (code, file names, link names, English sentences, common English words) with English pronunciation in a Polish voice (`true`/`false`; Polish only for now) |
 | `visualizerColor` | `"orange"` | Visualizer color: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` or your own `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Voices downloaded on first run (keys from the Piper catalog) |
@@ -136,7 +138,7 @@ The bar above the message box:
 | ▶ / ⏸ | Reads the current section from its start / pauses it |
 | ⏹ | Stops reading and goes back to the first section (dimmed when nothing is being read) |
 | Status (right, before ⚙) | While reading, an animated speech visualizer (Wave, Bars or Dot - choose in ⚙ → Visualizer); otherwise grey text: paused, ready, installing a voice |
-| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface, Version and Check for updates; **Reading**: Voice, + Add voice, Speaker, Speed, Reading mode (Manual / Final / Thinking / Live, see "When Echo reads" below), Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
+| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface, Version and Check for updates; **Reading**: Voice, + Add voice, Speaker, Speed, Auto-read mode (Manual / Final / Thinking / Live, see "When Echo reads" below), Result sound, Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
 | Voice | **Auto** (detects the language of the reply) or a specific language and voice, for example "Polish: Bass"; the change applies immediately |
 | Speaker | Appears under Voice when the chosen model has several speakers (for example Semaine: Obadiah, Poppy…) |
 | + Add voice (under Voice) | Switches to the languages pane (the settings pane closes; reopen it with ⚙) |
@@ -167,9 +169,10 @@ After a pause (⏸) new messages are only added to the queue; resume with ▶. T
 
 When you dictate in the Claude app (the microphone button), Echo **pauses reading at once**, without the end sound - otherwise dictation would pick up Echo's voice. The current section stays, so ▶ resumes it.
 
-**Hold-to-talk key** (⚙ → **Dictation**: *Hold-to-talk key*, *Hold key*, *Send with key*; off by default): hold the key (default **Right Ctrl**) to dictate, release it to stop - the text stays in the message box. **Record and send**: hold the send key (default **Right Shift**) when you release the dictation key - Echo waits for the dictated text and sends the message. You can press and let go of the send key while dictating (changing your mind); only its state at the release counts, and releasing both keys together (the send key up to 0.4 s earlier) also sends. Whatever is in the message box is sent, even if nothing new was dictated; an empty message is not.
+**Hold-to-talk key** (⚙ → **Dictation**: *Hold-to-talk key*, *Hold key*, *Send with key*, *Key detection*; off by default): hold the key (default **Right Ctrl**) to dictate, release it to stop - the text stays in the message box. **Record and send**: hold the send key (default **Right Shift**) when you release the dictation key - Echo waits for the dictated text and sends the message. You can press and let go of the send key while dictating (changing your mind); only its state at the release counts, and releasing both keys together (the send key up to 0.4 s earlier) also sends. Whatever is in the message box is sent, even if nothing new was dictated; an empty message is not.
 
 - The key starts dictation only when the Claude app is in front and a chat with a message box is open (not in Plugins, settings or search). Once recording, you can switch to other windows - only releasing the key matters.
+- **Key detection** → *Everywhere*: the key works in any program (a browser, an editor). Echo records in the Claude window in the background and the program you are in keeps the focus. The Claude window must be on screen with a chat open - it can be covered by other windows, but not minimized.
 - A dictation key that types a character (e.g. `/` or `~`) still types it: a short tap gives the character back, and so does typing fast (`/e` without releasing `/`); only holding it starts dictation.
 - A short tap never records. Another key (other than the send key) pressed before recording starts or within its first second (e.g. Ctrl+C) makes it a normal shortcut: nothing is recorded or sent.
 - **Change** assigns a key (the dictation key or the send key): press it (Esc cancels). Letters, digits, Enter, Space, Esc, Tab and the Windows keys can't be used.
@@ -182,7 +185,7 @@ Sounds mark the **start and end of reading**, not every section:
 - **start** (rising tones) - Echo starts reading after silence,
 - **end** (falling tones) - the queue is finished or reading was paused or stopped,
 - **between messages** (a single, quieter tone) - only in Live mode, when Echo moves on to Claude's next message,
-- **result** (three rising tones) - Claude finished the work: in Live and Final modes it plays instead of the start (or between-messages) sound right before the final answer; in Manual and Thinking modes it plays on its own (after the current reading) and ▶ waits at the answer. It does not play when you move between sections or when Claude was interrupted.
+- **result** (three rising tones) - Claude finished the work: in Live and Final modes it plays instead of the start (or between-messages) sound right before the final answer; in Manual and Thinking modes it plays on its own (after the current reading) and ▶ waits at the answer. It does not play when you move between sections or when Claude was interrupted. Turn it off in ⚙ → **Result sound**: then the final answer starts with the usual start sound and reading ends with the end sound.
 
 In ⚙, the **Sounds** list lets you choose a set: **Soft** (default), **Bell** or **Drop** - you hear a sample when you pick one - or **Off** to read without sounds. The files `sounds/<set>/start.wav`, `end.wav`, `between.wav` and `answer.wav` are in the plugin's data folder; the server creates missing ones itself, and you can replace them with your own.
 

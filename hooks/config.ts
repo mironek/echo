@@ -83,6 +83,8 @@ export const MAX_SPEAKERS_SHOWN = 30
 // Tryb czytania (ustawienia): Ręcznie (nic samo), Wynik (po zakończeniu pracy), Myślenie (tylko wiadomości w trakcie
 // pracy, na koniec sygnał wyniku), Na żywo (na bieżąco).
 export const READING_MODES = ['manual', 'final', 'thinking', 'live'] as const
+// Gdzie działa klawisz dyktowania: tylko w oknie Claude na wierzchu albo w każdym programie.
+export const DICTATION_SCOPES = ['claude', 'global'] as const
 // Opcje pamięci odpowiedzi każdego czatu, w dniach (0 = nie zapisywać na dysku).
 export const MEMORY_DAYS_OPTIONS = [0, 7, 30, 90]
 // Wskaźnik czytanego fragmentu w odpowiedzi (lista w ustawieniach): wyłączony, kursywa, linie nad i pod fragmentem

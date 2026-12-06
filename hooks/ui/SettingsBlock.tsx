@@ -9,6 +9,7 @@ import type { EchoStatus } from '../../types'
 import { changeUiLanguage } from '../commands'
 import {
   DEFAULT_LINK_READING,
+  DICTATION_SCOPES,
   DEFAULT_MARK,
   DEFAULT_PATH_READING,
   DEFAULT_READING_INDICATOR,
@@ -158,6 +159,14 @@ function DictationRows(ui: ElementTable, $: EngineInterface, s: EchoStatus, labe
     </Box>,
     KeyRow(ui, $, s, 'key', labels.dictationKey ?? '', labelWidth, s.dictationKeyName ?? ''),
     KeyRow(ui, $, s, 'send', labels.dictationSend ?? '', labelWidth, s.dictationSendKeyName ?? ''),
+    SettingsRow(ui, 'dictation-scope-row', labels.dictationScope ?? '', labelWidth, [
+      <Select
+        key="dictation-scope"
+        options={DICTATION_SCOPES.map(scope => ({ value: scope, label: t(`dictationScope.${scope}`) }))}
+        value={s.dictationScope === 'global' ? 'global' : 'claude'}
+        onSelect={value => void control($, '/config', { dictationScope: value })}
+      />,
+    ]),
   )
   return rows
 }
@@ -209,6 +218,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
     speaker: t('settings.speaker'),
     speed: t('settings.speed'),
     mode: t('settings.readingMode'),
+    answerCue: t('settings.answerCue'),
     english: t('settings.englishPronunciation'),
     paths: t('settings.pathReading'),
     links: t('settings.linkReading'),
@@ -222,6 +232,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
     keyDictation: t('settings.keyDictation'),
     dictationKey: t('settings.dictationKey'),
     dictationSend: t('settings.dictationSend'),
+    dictationScope: t('settings.dictationScope'),
   }
   const labelWidth = Math.max(...Object.values(labels).map(label => label.length)) + SETTINGS_LABEL_GAP
 
@@ -281,6 +292,14 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
           options={READING_MODES.map(mode => ({ value: mode, label: t(`mode.${mode}`) }))}
           value={readingModeOf(s)}
           onSelect={mode => void control($, '/config', { readingMode: mode })}
+        />,
+      ])}
+      {SettingsRow(ui, 'answer-cue-row', labels.answerCue, labelWidth, [
+        <Select
+          key="answer-cue"
+          options={yesNoOptions()}
+          value={s.answerCue === false ? 'no' : 'yes'}
+          onSelect={value => void control($, '/config', { answerCue: value === 'yes' })}
         />,
       ])}
       {SettingsRow(ui, 'indicator-row', labels.indicator, labelWidth, [

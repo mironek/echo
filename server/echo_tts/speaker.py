@@ -57,6 +57,8 @@ class Speaker:
         self.readLimit = None
         # Tryby Ręcznie i Myślenie: po dokończeniu czytania zagrać sygnał „wynik” (tura skończyła się w trakcie czytania).
         self.isAnswerCuePending = False
+        # Dźwięk wyniku wyłączony w ustawieniach: czekający sygnał to zwykły dźwięk końca.
+        self.isAnswerCueSilent = False
         # Tryby Wynik i Na żywo: przed tą sekcją (pierwszą ostatniej odpowiedzi) gra sygnał „wynik” zamiast
         # dźwięku startu albo między wiadomościami; None = brak. Sterowanie użytkownika go kasuje.
         self.answerCueIndex = None
@@ -247,9 +249,10 @@ class Speaker:
             return starts[self.finalStart]
         return 0
 
-    def endTurn(self, mode, isAnswer):
+    def endTurn(self, mode, isAnswer, withAnswerCue=True):
         """Zamyka odpowiedź. Zakończona (nie przerwana) odpowiedź dostaje sygnał „wynik” przed pierwszą sekcją
-        ostatniej odpowiedzi (tekst po ostatnim użyciu narzędzia; bez narzędzi - sekcja 1):
+        ostatniej odpowiedzi (tekst po ostatnim użyciu narzędzia; bez narzędzi - sekcja 1). Bez sygnału wyniku
+        (withAnswerCue False) zostają zwykłe dźwięki: startu przed odpowiedzią albo końca po czytaniu:
 
         - Wynik: czyta od niej, sygnał zamiast dźwięku startu (wcześniejsze sekcje zostają, ❮ do nich wraca),
         - Na żywo: sygnał zamiast dźwięku startu albo między wiadomościami, gdy czytanie do niej dojdzie,
@@ -270,20 +273,22 @@ class Speaker:
             if mode == "final":
                 self.stopPlayback()
                 self.index = finalIndex
-                self.answerCueIndex = finalIndex
+                self.answerCueIndex = finalIndex if withAnswerCue else None
                 self.startWorker()
             elif mode == "live":
                 # Odpowiedź czeka w kolejce albo właśnie się syntezuje: sygnał zagra tuż przed nią.
-                if self.state == "speaking" and self.index <= finalIndex:
+                if withAnswerCue and self.state == "speaking" and self.index <= finalIndex:
                     self.answerCueIndex = finalIndex
             elif self.state == "speaking":
                 # Czytanie (myślenia albo wybrane ręcznie) jeszcze trwa: sygnał zagra, gdy się skończy.
                 self.isAnswerCuePending = True
+                self.isAnswerCueSilent = not withAnswerCue
             else:
                 self.readLimit = None
                 self.index = finalIndex
-                logReading("CUE      answer (nothing to read)")
-                playCue("answer")
+                if withAnswerCue:
+                    logReading("CUE      answer (nothing to read)")
+                    playCue("answer")
 
     # ----------------------------------------------------------------- głos ---
     def pickVoice(self, text, config):
@@ -635,8 +640,12 @@ class Speaker:
                         self.isAnswerCuePending = False
                         self.readLimit = None
                         self.index = self.finalSectionIndex()
-                        logReading("CUE      answer after reading")
-                        playCue("answer")
+                        if self.isAnswerCueSilent:
+                            # Dźwięk wyniku wyłączony: koniec czytania jak zwykle.
+                            playCue("end")
+                        else:
+                            logReading("CUE      answer after reading")
+                            playCue("answer")
                         return
                     if self.index >= len(self.chunks):
                         # W trakcie odpowiedzi zostaje na ostatniej sekcji, żeby Live czytał dalej od niej.

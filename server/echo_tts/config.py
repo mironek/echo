@@ -17,9 +17,9 @@ READING_LOG_MAX_BYTES = 512 * 1024
 LOG_PREVIEW_CHARS = 70
 # Klucze, które mod może zmienić przez /config (poza voiceForLanguage, które jest scalane).
 EDITABLE_KEYS = (
-    "language", "speed", "muted", "readingMode", "soundCues", "soundPack", "fallbackLanguage", "historyDays",
+    "language", "speed", "muted", "readingMode", "answerCue", "soundCues", "soundPack", "fallbackLanguage", "historyDays",
     "visualizer", "visualizerColor", "pathReading", "linkReading", "announceLinks", "englishPronunciation", "readingIndicator",
-    "keyDictation", "dictationKey", "dictationSendKey",
+    "keyDictation", "dictationKey", "dictationSendKey", "dictationScope",
 )
 
 
