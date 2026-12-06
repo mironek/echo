@@ -21,6 +21,8 @@ export type EchoStatus = {
   pathReading: string
   linkReading: string
   announceLinks: boolean
+  // Dźwięk wyniku na koniec pracy Claude'a (starszy serwer go nie podaje = włączony).
+  answerCue?: boolean
   englishPronunciation: boolean
   readingIndicator: string
   // Dyktowanie z klawisza (serwer na Windows): włączenie, kody i nazwy klawisza dyktowania i klawisza wysyłania,
@@ -31,6 +33,8 @@ export type EchoStatus = {
   dictationKeyName?: string
   dictationSendKey?: number
   dictationSendKeyName?: string
+  // Gdzie działa klawisz dyktowania: 'claude' (tylko w oknie Claude na wierzchu) albo 'global' (wszędzie).
+  dictationScope?: string
   capturingKey?: 'key' | 'send' | null
   // Klucze bloków Markdownu czytanej sekcji (początki tekstu); null, gdy nic nie jest czytane.
   reading: string[] | null

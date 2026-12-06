@@ -2,6 +2,7 @@
   "_info": "Ustawienia pierwszej instalacji Echo. Działają tylko dla ustawień, których użytkownik jeszcze nie zmienił (nowa instalacja). Opis kluczy: README.md, sekcja „Ustawienia startowe”.",
   "uiLanguage": "en",
   "readingMode": "live",
+  "answerCue": true,
   "voice": "auto",
   "fallbackLanguage": "system",
   "speed": 1.0,
@@ -17,5 +18,6 @@
   "keyDictation": false,
   "dictationKey": 163,
   "dictationSendKey": 161,
+  "dictationScope": "claude",
   "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"]
 }

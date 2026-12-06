@@ -16,6 +16,7 @@ READING_MODES = ("manual", "final", "thinking", "live")
 BUILT_IN = {
     "uiLanguage": "en",
     "readingMode": "live",
+    "answerCue": True,
     "voice": "auto",
     "fallbackLanguage": "system",
     "speed": 1.0,
@@ -31,6 +32,7 @@ BUILT_IN = {
     "keyDictation": False,
     "dictationKey": 163,
     "dictationSendKey": 161,
+    "dictationScope": "claude",
     "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"],
 }
 
@@ -62,6 +64,8 @@ def defaultConfig(systemLanguage):
         "speed": float(startup.get("speed", 1.0)),
         "muted": False,
         "readingMode": mode,
+        # Dźwięk wyniku: koniec pracy Claude'a sygnalizowany osobnym dźwiękiem (False = tylko start i koniec czytania).
+        "answerCue": bool(startup.get("answerCue", True)),
         "soundCues": sounds != "off",
         "soundPack": sounds if sounds != "off" else "soft",
         "voiceForLanguage": {},
@@ -78,4 +82,6 @@ def defaultConfig(systemLanguage):
         "keyDictation": bool(startup.get("keyDictation", False)),
         "dictationKey": int(startup.get("dictationKey", 163)),
         "dictationSendKey": int(startup.get("dictationSendKey", 161)),
+        # Gdzie działa klawisz dyktowania: "claude" (tylko gdy Claude jest na wierzchu) albo "global" (wszędzie).
+        "dictationScope": "global" if startup.get("dictationScope") == "global" else "claude",
     }
