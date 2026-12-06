@@ -42,6 +42,8 @@ class EchoServer(ThreadingHTTPServer):
         self.pluginVersion = pluginVersion
         self.serverRoot = serverRoot
         self.speaker = Speaker()
+        # Dyktowanie z klawisza (KeyDictation), ustawiane przez main.py tylko na Windows.
+        self.keyDictation = None
         self.lastRequest = time.time()
         # Po pobraniu głosu lektor wybiera go od razu (ważne przy pierwszej instalacji, gdy głosów jeszcze nie ma).
         onVoiceInstalled.append(self.speaker.changeVoice)
@@ -123,6 +125,7 @@ def statusPayload(server, sessionId):
         "downloading": downloadState["voice"],
         "queued": list(downloadState["queue"]),
         "downloadError": downloadState["error"],
+        **(server.keyDictation.status() if server.keyDictation else {"keyDictationAvailable": False}),
     }
 
 
@@ -280,6 +283,15 @@ class Handler(BaseHTTPRequestHandler):
         elif route == "/config":
             logReading(f"CONFIG   {json.dumps(body, ensure_ascii=False)}")
             applyConfig(speaker, body)
+            if self.server.keyDictation:
+                self.server.keyDictation.applyConfig(loadConfig())
+        elif route == "/dictation/capture":
+            # Przypisywanie klawisza dyktowania („key”) albo wysyłania („send”): następny naciśnięty klawisz.
+            if self.server.keyDictation:
+                if body.get("cancel"):
+                    self.server.keyDictation.cancelCapture()
+                else:
+                    self.server.keyDictation.startCapture(body.get("target", "key"))
         elif route == "/install":
             voiceKey = body.get("voice") or (defaultVoiceOf(body["language"]) if body.get("language") else None)
             if voiceKey in loadCatalog():

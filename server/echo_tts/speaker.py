@@ -396,13 +396,16 @@ class Speaker:
                 self.stopPlayback()
                 self.startWorker(fraction)
 
-    def pause(self):
-        """Ucisza dźwięk; bieżąca sekcja zostaje."""
+    def pause(self, withCue=True):
+        """Ucisza dźwięk; bieżąca sekcja zostaje. Zwraca, czy coś zostało wstrzymane."""
         with self.lock:
-            if self.state == "speaking":
-                self.stopPlayback()
-                self.state = "paused"
+            if self.state != "speaking":
+                return False
+            self.stopPlayback()
+            self.state = "paused"
+            if withCue:
                 playCue("end")
+            return True
 
     def resume(self):
         """Czyta bieżącą sekcję od początku."""

@@ -24,6 +24,9 @@ BUILT_IN = {
     "announceLinks": True,
     "englishPronunciation": True,
     "readingIndicator": "arrow",
+    "keyDictation": False,
+    "dictationKey": 163,
+    "dictationSendKey": 161,
     "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"],
 }
 
@@ -65,4 +68,9 @@ def defaultConfig(systemLanguage):
         "announceLinks": bool(startup.get("announceLinks", True)),
         "englishPronunciation": bool(startup.get("englishPronunciation", True)),
         "readingIndicator": startup.get("readingIndicator", "arrow"),
+        # Dyktowanie z klawisza (Windows): włączenie, kod klawisza (163 = prawy Ctrl), kod klawisza wysyłania
+        # trzymanego przy puszczeniu (161 = prawy Shift).
+        "keyDictation": bool(startup.get("keyDictation", False)),
+        "dictationKey": int(startup.get("dictationKey", 163)),
+        "dictationSendKey": int(startup.get("dictationSendKey", 161)),
     }

@@ -104,6 +104,9 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | `linkReading` | `"descriptive"` | Czytanie linków: `literal` (adres dosłownie), `descriptive` (co to jest i gdzie, np. "repozytorium echo użytkownika mironek", "wideo na YouTube") albo `nameOnly` (samo co to jest, np. "repozytorium echo"); w dwóch ostatnich kody i identyfikatory nie są czytane. Klikalne linki (http/https, linki Markdown) zaczynają się od "link do", gdy włączone jest `announceLinks`; zwykły tekst typu `www.example.com` nigdy |
 | `announceLinks` | `true` | Zapowiedź "link do" przed klikalnymi linkami (`true`/`false`) |
 | `readingIndicator` | `"arrow"` | Wskaźnik czytanej sekcji w odpowiedzi: `off` (wyłączony), `italic` (kursywa), `lines` (linia nad i pod sekcją) albo `arrow` ("▶" na początku sekcji) |
+| `keyDictation` | `false` | Dyktowanie z klawisza w aplikacji Claude (Windows) |
+| `dictationKey` | `163` | Kod tego klawisza (kod wirtualnego klawisza Windows; `163` = prawy Ctrl) |
+| `dictationSendKey` | `161` | Klawisz trzymany przy puszczeniu klawisza dyktowania, żeby wysłać wiadomość (`161` = prawy Shift, `16` = dowolny Shift) |
 | `englishPronunciation` | `true` | Angielskie słowa (kod, nazwy plików, opisy linków, angielskie zdania, częste angielskie słowa) czytane polskim głosem z angielską wymową (`true`/`false`; na razie tylko po polsku) |
 | `visualizerColor` | `"orange"` | Kolor wizualizacji: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` albo własny `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Głosy pobierane przy pierwszym uruchomieniu (klucze z katalogu Piper) |
@@ -133,7 +136,7 @@ Pasek nad polem wiadomości:
 | ▶ / ⏸ | Czyta bieżącą sekcję od jej początku / pauzuje ją |
 | ⏹ | Zatrzymuje czytanie i wraca do pierwszej sekcji (wyszarzony, gdy nic nie jest czytane) |
 | Status (po prawej, przed ⚙) | W trakcie czytania animowana wizualizacja mowy (Fala, Słupki albo Kropka - wybór w ⚙ → Wizualizacja); poza czytaniem szary tekst: pauza, gotowy, instalacja głosu |
-| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb czytania (Ręcznie / Wynik / Na żywo, opis w „Kiedy Echo czyta” poniżej), Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
+| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs, Wersja i Sprawdź aktualizacje; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb czytania (Ręcznie / Wynik / Na żywo, opis w „Kiedy Echo czyta” poniżej), Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
 | Głos | **Auto** (rozpoznaje język odpowiedzi) albo konkretny język i głos, np. „Polski: Bass”; zmiana działa od razu |
 | Lektor | Pojawia się pod listą Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
 | + Dodaj głos (pod Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
@@ -156,6 +159,18 @@ Sekcja to jeden akapit, nagłówek, punkt listy (także zagnieżdżony) albo wie
 | **Ręcznie** | Echo nic nie czyta samo. ▶ czyta od bieżącej sekcji do końca kolejki - w każdej chwili, gdy są sekcje, także w trakcie pracy Claude'a |
 
 Po pauzie (⏸) nowe wiadomości tylko dopisują się do kolejki; czytanie wznowisz przyciskiem ▶. Ostatnia odpowiedź zostaje zapamiętana osobno dla każdego czatu (zob. „Pamięć odpowiedzi” niżej).
+
+### Dyktowanie (Windows)
+
+Gdy dyktujesz w aplikacji Claude (przycisk mikrofonu), Echo **od razu wstrzymuje czytanie**, bez dźwięku końca - inaczej dyktowanie złapałoby głos Echo. Bieżąca sekcja zostaje, więc ▶ ją wznowi.
+
+**Dyktowanie z klawisza** (⚙ → **Dyktowanie**: *Dyktowanie z klawisza*, *Przytrzymaj klawisz*, *Wyślij z klawiszem*; domyślnie wyłączone): przytrzymaj klawisz (domyślnie **prawy Ctrl**), żeby dyktować, puść, żeby skończyć - tekst zostaje w polu wiadomości. **Nagraj i wyślij**: trzymaj klawisz wysyłania (domyślnie **prawy Shift**) w chwili puszczenia klawisza dyktowania - Echo czeka na tekst z dyktowania i wysyła wiadomość. Klawisz wysyłania możesz w trakcie dyktowania wcisnąć i puścić (rozmyślić się); liczy się jego stan przy puszczeniu, a puszczenie obu klawiszy naraz (klawisz wysyłania do 0,4 s wcześniej) też wysyła. Wysyłane jest to, co jest w polu wiadomości, także gdy nic nowego nie zostało podyktowane; pusta wiadomość nie jest wysyłana.
+
+- Klawisz włącza dyktowanie tylko wtedy, gdy aplikacja Claude jest na wierzchu i otwarty jest czat z polem wiadomości (nie w Plugins, ustawieniach ani wyszukiwaniu). W trakcie nagrywania możesz przejść do innych okien - liczy się tylko puszczenie klawisza.
+- Klawisz dyktowania, który wpisuje znak (np. `/` albo `~`), nadal go wpisuje: krótkie stuknięcie oddaje znak, tak samo szybkie pisanie (`/e` bez puszczenia `/`); dyktowanie włącza tylko przytrzymanie.
+- Krótkie stuknięcie nigdy nic nie nagrywa. Inny klawisz (poza klawiszem wysyłania) naciśnięty przed startem nagrywania albo w jego pierwszej sekundzie (np. Ctrl+C) oznacza zwykły skrót: nic nie zostaje nagrane ani wysłane.
+- **Zmień** przypisuje klawisz (dyktowania albo wysyłania): naciśnij go (Esc anuluje). Nie można użyć liter, cyfr, Enter, Spacji, Esc, Tab ani klawiszy Windows.
+- Echo wciska za Ciebie przycisk „Press and hold to record” aplikacji (bez ruszania kursora), więc tekst z dyktowania widzisz tak samo jak przy przycisku.
 
 ### Dźwięki
 
@@ -274,6 +289,8 @@ Struktura kodu:
 - `hooks/` - mod (TypeScript): `register.tsx` podpina zdarzenia, `ui/` to komponenty paska i paneli, `locales/` tłumaczenia (każdy nowy tekst we wszystkich językach), `config.ts` ustawienia, `styles.ts` wspólny wygląd, `visualizer.ts` wizualizacja SVG.
 - `server/` - serwer mowy (Python, Piper): `main.py` i pakiet `echo_tts/`.
 - `startup.json` - ustawienia nowej instalacji.
+
+Wymowa angielska działa na razie tylko z polskimi głosami. Chcesz ją w swoim języku? [docs/english-pronunciation.md](docs/english-pronunciation.md) opisuje (po angielsku), jak działa i jak dodać język - krok po kroku, także dla agenta AI.
 
 Mod w trakcie pracy ładuje się z folderu przez `CLAUDE_CODE_PLUGIN_DIRS` (i `CLAUDE_CODE_PLUGIN_DIR_WATCH=1` - zmiany wczytują się same).
 

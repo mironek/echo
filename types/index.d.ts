@@ -23,6 +23,15 @@ export type EchoStatus = {
   announceLinks: boolean
   englishPronunciation: boolean
   readingIndicator: string
+  // Dyktowanie z klawisza (serwer na Windows): włączenie, kody i nazwy klawisza dyktowania i klawisza wysyłania,
+  // który klawisz serwer właśnie przypisuje (czeka na naciśnięcie): 'key', 'send' albo null.
+  keyDictationAvailable?: boolean
+  keyDictation?: boolean
+  dictationKey?: number
+  dictationKeyName?: string
+  dictationSendKey?: number
+  dictationSendKeyName?: string
+  capturingKey?: 'key' | 'send' | null
   // Klucze bloków Markdownu czytanej sekcji (początki tekstu); null, gdy nic nie jest czytane.
   reading: string[] | null
   // Początki sekcji do listy sekcji na pasku (puste dla niezaładowanej sesji).

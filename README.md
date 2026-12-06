@@ -104,6 +104,9 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | `linkReading` | `"descriptive"` | How web links are read: `literal` (the address as written), `descriptive` (what it is and where, e.g. "repository echo by mironek", "video on YouTube") or `nameOnly` (just what it is, e.g. "repository echo"); IDs and codes are never read in the last two. Clickable links (http/https, Markdown links) start with "link to" when `announceLinks` is on, plain text like `www.example.com` never does |
 | `announceLinks` | `true` | Say "link to" before clickable links (`true`/`false`) |
 | `readingIndicator` | `"arrow"` | Marker of the section being read in the reply: `off`, `italic`, `lines` (a horizontal line above and below the section) or `arrow` ("▶" at the start of the section) |
+| `keyDictation` | `false` | Hold-to-talk key for dictation in the Claude app (Windows) |
+| `dictationKey` | `163` | Key code of that key (Windows virtual-key code; `163` = Right Ctrl) |
+| `dictationSendKey` | `161` | Key held when releasing the dictation key to send the message (`161` = Right Shift, `16` = either Shift) |
 | `englishPronunciation` | `true` | Read English words (code, file names, link names, English sentences, common English words) with English pronunciation in a Polish voice (`true`/`false`; Polish only for now) |
 | `visualizerColor` | `"orange"` | Visualizer color: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` or your own `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Voices downloaded on first run (keys from the Piper catalog) |
@@ -133,7 +136,7 @@ The bar above the message box:
 | ▶ / ⏸ | Reads the current section from its start / pauses it |
 | ⏹ | Stops reading and goes back to the first section (dimmed when nothing is being read) |
 | Status (right, before ⚙) | While reading, an animated speech visualizer (Wave, Bars or Dot - choose in ⚙ → Visualizer); otherwise grey text: paused, ready, installing a voice |
-| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface; **Reading**: Voice, + Add voice, Speaker, Speed, Reading mode (Manual / Final / Live, see "When Echo reads" below), Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
+| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface, Version and Check for updates; **Reading**: Voice, + Add voice, Speaker, Speed, Reading mode (Manual / Final / Live, see "When Echo reads" below), Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
 | Voice | **Auto** (detects the language of the reply) or a specific language and voice, for example "Polish: Bass"; the change applies immediately |
 | Speaker | Appears under Voice when the chosen model has several speakers (for example Semaine: Obadiah, Poppy…) |
 | + Add voice (under Voice) | Switches to the languages pane (the settings pane closes; reopen it with ⚙) |
@@ -156,6 +159,18 @@ A section is one paragraph, heading, list item (nested ones too) or table row - 
 | **Manual** | Echo never reads on its own. ▶ reads from the current section to the end of the queue - at any time when there are sections, also while Claude is working |
 
 After a pause (⏸) new messages are only added to the queue; resume with ▶. The last answer is remembered separately for each chat (see "Answer memory" below).
+
+### Dictation (Windows)
+
+When you dictate in the Claude app (the microphone button), Echo **pauses reading at once**, without the end sound - otherwise dictation would pick up Echo's voice. The current section stays, so ▶ resumes it.
+
+**Hold-to-talk key** (⚙ → **Dictation**: *Hold-to-talk key*, *Hold key*, *Send with key*; off by default): hold the key (default **Right Ctrl**) to dictate, release it to stop - the text stays in the message box. **Record and send**: hold the send key (default **Right Shift**) when you release the dictation key - Echo waits for the dictated text and sends the message. You can press and let go of the send key while dictating (changing your mind); only its state at the release counts, and releasing both keys together (the send key up to 0.4 s earlier) also sends. Whatever is in the message box is sent, even if nothing new was dictated; an empty message is not.
+
+- The key starts dictation only when the Claude app is in front and a chat with a message box is open (not in Plugins, settings or search). Once recording, you can switch to other windows - only releasing the key matters.
+- A dictation key that types a character (e.g. `/` or `~`) still types it: a short tap gives the character back, and so does typing fast (`/e` without releasing `/`); only holding it starts dictation.
+- A short tap never records. Another key (other than the send key) pressed before recording starts or within its first second (e.g. Ctrl+C) makes it a normal shortcut: nothing is recorded or sent.
+- **Change** assigns a key (the dictation key or the send key): press it (Esc cancels). Letters, digits, Enter, Space, Esc, Tab and the Windows keys can't be used.
+- Echo presses the app's own "Press and hold to record" button for you (no cursor movement), so you see the dictated text exactly as with the button.
 
 ### Sounds
 
@@ -281,6 +296,8 @@ Code structure:
 - `hooks/` - the plugin (TypeScript): `register.tsx` connects the events, `ui/` holds the bar and pane components, `locales/` the translations (every new text in all languages), `config.ts` the settings, `styles.ts` the shared look, `visualizer.ts` the SVG visualizer.
 - `server/` - the speech server (Python, Piper): `main.py` and the `echo_tts/` package.
 - `startup.json` - settings for a new installation.
+
+English pronunciation works only with Polish voices so far. Want it in your language? [docs/english-pronunciation.md](docs/english-pronunciation.md) explains how it works and how to add a language - step by step, also for a coding agent.
 
 During development the plugin loads from its folder through `CLAUDE_CODE_PLUGIN_DIRS` (with `CLAUDE_CODE_PLUGIN_DIR_WATCH=1` changes load by themselves).
 

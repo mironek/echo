@@ -52,8 +52,37 @@ def main():
     threading.Thread(target=installDefaultVoices, daemon=True).start()
     logMessage(f"server started (plugin {args.plugin_version})")
     threading.Thread(target=server.watchIdle, daemon=True).start()
+    startDictation(server)
     server.serve_forever()
 
+
+def startDictation(server):
+    """Wstrzymuje czytanie, gdy aplikacja Claude nagrywa (dyktowanie słyszałoby głos Echo), i uruchamia
+    dyktowanie z klawisza (tylko Windows)."""
+    from echo_tts.config import loadConfig, logReading, saveConfig
+    from echo_tts.microphone import DictationWatcher
+
+    def pauseReading():
+        # Bez sygnału końca: dyktowanie złapałoby i jego.
+        if server.speaker.pause(withCue=False):
+            logReading("PAUSE    by dictation")
+
+    watcher = DictationWatcher(pauseReading, logReading)
+    watcher.start()
+    if os.name != "nt":
+        return
+
+    from echo_tts.keydictation import KeyDictation
+
+    def saveKey(name, vk):
+        # Zapisuje przypisany klawisz (dictationKey albo dictationSendKey) w config.json.
+        config = loadConfig()
+        config[name] = vk
+        saveConfig(config)
+
+    server.keyDictation = KeyDictation(lambda: watcher.isRecording, saveKey, logReading)
+    server.keyDictation.applyConfig(loadConfig())
+    server.keyDictation.start()
 
 if __name__ == "__main__":
     main()
