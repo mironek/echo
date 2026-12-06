@@ -1,7 +1,7 @@
 // Ustawienia moda Echo: adresy, czasy, identyfikatory paneli, ikony, szerokości i nazwy głosów.
 
 // Wersja API serwera, którą rozumie ten mod (ta sama co API_VERSION w server/echo_tts/__init__.py).
-export const API_VERSION = 3
+export const API_VERSION = 4
 
 // #region Serwer
 export const SERVER_URL = 'http://127.0.0.1:59125'
@@ -80,8 +80,9 @@ export const PENDING_ICON = '…'
 export const ACTION_EXTRA_WIDTH = 4
 // Ilu lektorów modelu pokazać po rozwinięciu (reszta jako „…i jeszcze N”).
 export const MAX_SPEAKERS_SHOWN = 30
-// Tryb czytania (ustawienia): Ręcznie (nic samo), Wynik (po zakończeniu pracy), Na żywo (na bieżąco).
-export const READING_MODES = ['manual', 'final', 'live'] as const
+// Tryb czytania (ustawienia): Ręcznie (nic samo), Wynik (po zakończeniu pracy), Myślenie (tylko wiadomości w trakcie
+// pracy, na koniec sygnał wyniku), Na żywo (na bieżąco).
+export const READING_MODES = ['manual', 'final', 'thinking', 'live'] as const
 // Opcje pamięci odpowiedzi każdego czatu, w dniach (0 = nie zapisywać na dysku).
 export const MEMORY_DAYS_OPTIONS = [0, 7, 30, 90]
 // Wskaźnik czytanego fragmentu w odpowiedzi (lista w ustawieniach): wyłączony, kursywa, linie nad i pod fragmentem

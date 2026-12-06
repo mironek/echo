@@ -9,6 +9,10 @@ import os
 # Plik leży w folderze wtyczki, dwa poziomy nad tym modułem (server/echo_tts/ → wtyczka).
 STARTUP_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "startup.json")
 
+# Tryby czytania: Ręcznie (nic samo), Wynik (po zakończeniu pracy od ostatniej odpowiedzi), Myślenie (tylko
+# wiadomości w trakcie pracy, potwierdzone użyciem narzędzia), Na żywo (każda wiadomość od razu).
+READING_MODES = ("manual", "final", "thinking", "live")
+
 BUILT_IN = {
     "uiLanguage": "en",
     "readingMode": "live",
@@ -24,6 +28,9 @@ BUILT_IN = {
     "announceLinks": True,
     "englishPronunciation": True,
     "readingIndicator": "arrow",
+    "keyDictation": False,
+    "dictationKey": 163,
+    "dictationSendKey": 161,
     "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"],
 }
 
@@ -43,7 +50,10 @@ def loadStartup():
 def defaultConfig(systemLanguage):
     """Ustawienia serwera (config.json) nowej instalacji, wyliczone z ustawień startowych."""
     startup = loadStartup()
+    # „final” (Wynik) - dawniej „auto”; obie nazwy działają.
     mode = startup.get("readingMode", "live")
+    mode = "final" if mode == "auto" else mode
+    mode = mode if mode in READING_MODES else "live"
     sounds = startup.get("sounds", "soft")
     fallback = startup.get("fallbackLanguage", "system")
     return {
@@ -51,9 +61,7 @@ def defaultConfig(systemLanguage):
         "fallbackLanguage": systemLanguage if fallback == "system" else fallback,
         "speed": float(startup.get("speed", 1.0)),
         "muted": False,
-        # „final” (Wynik) - dawniej „auto”; obie nazwy działają.
-        "autoRead": mode in ("final", "auto", "live"),
-        "liveRead": mode == "live",
+        "readingMode": mode,
         "soundCues": sounds != "off",
         "soundPack": sounds if sounds != "off" else "soft",
         "voiceForLanguage": {},
@@ -65,4 +73,9 @@ def defaultConfig(systemLanguage):
         "announceLinks": bool(startup.get("announceLinks", True)),
         "englishPronunciation": bool(startup.get("englishPronunciation", True)),
         "readingIndicator": startup.get("readingIndicator", "arrow"),
+        # Dyktowanie z klawisza (Windows): włączenie, kod klawisza (163 = prawy Ctrl), kod klawisza wysyłania
+        # trzymanego przy puszczeniu (161 = prawy Shift).
+        "keyDictation": bool(startup.get("keyDictation", False)),
+        "dictationKey": int(startup.get("dictationKey", 163)),
+        "dictationSendKey": int(startup.get("dictationSendKey", 161)),
     }

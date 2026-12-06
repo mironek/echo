@@ -1,6 +1,6 @@
 // Panel ustawień (⚙) obok czatu jako tabela w grupach. Ogólne: interfejs, wersja z przyciskiem aktualizacji. Czytanie: głos („+ Dodaj głos” do panelu
 // języków), lektor, tempo, tryb czytania, wskaźnik czytania, wymowa angielska, ścieżki, linki, pamięć.
-// Pozostałe: dźwięki, wizualizacja, kolor.
+// Pozostałe: dźwięki, wizualizacja, kolor. Dyktowanie (serwer na Windows): dyktowanie z klawisza, klawisz, klawisz wysyłania.
 // Panel przewija się sam, więc pasek nad polem wpisywania zostaje zawsze widoczny.
 
 import type { ElementTable, EngineInterface, RenderChildren } from 'claude-code'
@@ -109,6 +109,59 @@ function yesNoOptions(): { value: string; label: string }[] {
   ]
 }
 
+// Wiersz klawisza z przypisywaniem naciśnięciem: nazwa i „Zmień”; w trakcie przypisywania prośba
+// o naciśnięcie i „Anuluj”. Klawisz przypisuje serwer (tylko on odróżnia np. prawy Ctrl od lewego).
+function KeyRow(
+  ui: ElementTable,
+  $: EngineInterface,
+  s: EchoStatus,
+  target: 'key' | 'send',
+  label: string,
+  labelWidth: number,
+  keyLabel: string,
+) {
+  const { Button, Text } = ui
+  const controls =
+    s.capturingKey === target
+      ? [
+          <Text key={`${target}-press`}>{t('settings.pressKey')}</Text>,
+          <Button key={`${target}-cancel`} label={t('settings.cancelKey')} onPress={() => void control($, '/dictation/capture', { cancel: true })} />,
+        ]
+      : [
+          <Text key={`${target}-name`}>{keyLabel}</Text>,
+          <Button key={`${target}-change`} label={t('settings.changeKey')} onPress={() => void control($, '/dictation/capture', { target })} />,
+        ]
+  return SettingsRow(ui, `${target}-key-row`, label, labelWidth, controls)
+}
+
+// Wiersze grupy „Dyktowanie” (tylko serwer na Windows): włączenie, klawisz dyktowania (przytrzymaj) i klawisz
+// wysyłania (przytrzymaj przed puszczeniem klawisza dyktowania), nad nimi szary wiersz z objaśnieniem.
+function DictationRows(ui: ElementTable, $: EngineInterface, s: EchoStatus, labelWidth: number, labels: Record<string, string>) {
+  const { Box, Select, Text } = ui
+  if (!s.keyDictationAvailable) return []
+  const rows = [
+    SettingsHeader(ui, 'dictation-header', t('settings.groupDictation')),
+    SettingsRow(ui, 'key-dictation-row', labels.keyDictation ?? '', labelWidth, [
+      <Select
+        key="key-dictation"
+        options={yesNoOptions()}
+        value={s.keyDictation ? 'yes' : 'no'}
+        onSelect={value => void control($, '/config', { keyDictation: value === 'yes' })}
+      />,
+    ]),
+  ]
+  if (!s.keyDictation) return rows
+  rows.push(
+    // Jedno zdanie, jak dyktować: szary wiersz na całą szerokość nad klawiszami.
+    <Box key="dictation-note" {...styles.settingsNote}>
+      <Text dimColor>{t('settings.dictationHowTo')}</Text>
+    </Box>,
+    KeyRow(ui, $, s, 'key', labels.dictationKey ?? '', labelWidth, s.dictationKeyName ?? ''),
+    KeyRow(ui, $, s, 'send', labels.dictationSend ?? '', labelWidth, s.dictationSendKeyName ?? ''),
+  )
+  return rows
+}
+
 // Jeden wiersz tabeli ustawień: nazwa w lewej kolumnie (stała szerokość), lista i ewentualny przycisk w prawej.
 function SettingsRow(ui: ElementTable, key: string, label: string, labelWidth: number, controls: RenderChildren[]) {
   const { Box, Text } = ui
@@ -166,6 +219,9 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
     indicator: t('settings.readingIndicator'),
     memory: t('settings.memory'),
     version: t('settings.version'),
+    keyDictation: t('settings.keyDictation'),
+    dictationKey: t('settings.dictationKey'),
+    dictationSend: t('settings.dictationSend'),
   }
   const labelWidth = Math.max(...Object.values(labels).map(label => label.length)) + SETTINGS_LABEL_GAP
 
@@ -181,8 +237,9 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
         />,
       ])}
       {/* Wersja i ręczna aktualizacja (odświeżenie marketplace'u + aktualizacja wtyczki przez CLI). */}
-      {SettingsRow(ui, 'version-row', labels.version, labelWidth, [
-        <Text key="version-number">{version}</Text>,
+      {SettingsRow(ui, 'version-row', labels.version, labelWidth, [<Text key="version-number">{version}</Text>])}
+      {/* Osobny wiersz pod wersją, tak jak „+ Dodaj głos” pod głosem. */}
+      {SettingsRow(ui, 'update-row', '', labelWidth, [
         <Button key="update" label={t('settings.checkUpdates')} onPress={() => void updateEchoFromButton($)} />,
       ])}
       {SettingsHeader(ui, 'reading-header', t('settings.groupReading'))}
@@ -223,7 +280,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
           key="reading-mode"
           options={READING_MODES.map(mode => ({ value: mode, label: t(`mode.${mode}`) }))}
           value={readingModeOf(s)}
-          onSelect={mode => void control($, '/config', { autoRead: mode !== 'manual', liveRead: mode === 'live' })}
+          onSelect={mode => void control($, '/config', { readingMode: mode })}
         />,
       ])}
       {SettingsRow(ui, 'indicator-row', labels.indicator, labelWidth, [
@@ -310,6 +367,7 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
             onSelect={value => void control($, '/config', { visualizerColor: value })}
           />,
         ])}
+      {DictationRows(ui, $, s, labelWidth, labels)}
     </Box>
   )
 }

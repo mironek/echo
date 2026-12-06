@@ -42,6 +42,8 @@ class EchoServer(ThreadingHTTPServer):
         self.pluginVersion = pluginVersion
         self.serverRoot = serverRoot
         self.speaker = Speaker()
+        # Dyktowanie z klawisza (KeyDictation), ustawiane przez main.py tylko na Windows.
+        self.keyDictation = None
         self.lastRequest = time.time()
         # Po pobraniu głosu lektor wybiera go od razu (ważne przy pierwszej instalacji, gdy głosów jeszcze nie ma).
         onVoiceInstalled.append(self.speaker.changeVoice)
@@ -109,8 +111,7 @@ def statusPayload(server, sessionId):
         "language": config["language"],
         "speed": config["speed"],
         "muted": config["muted"],
-        "autoRead": config["autoRead"],
-        "liveRead": config["liveRead"],
+        "readingMode": config["readingMode"],
         "soundCues": config["soundCues"],
         "soundPack": config.get("soundPack", DEFAULT_CUE_PACK),
         "soundPacks": packList(),
@@ -123,6 +124,7 @@ def statusPayload(server, sessionId):
         "downloading": downloadState["voice"],
         "queued": list(downloadState["queue"]),
         "downloadError": downloadState["error"],
+        **(server.keyDictation.status() if server.keyDictation else {"keyDictationAvailable": False}),
     }
 
 
@@ -193,8 +195,31 @@ class Handler(BaseHTTPRequestHandler):
         values = parse_qs(urlparse(self.path).query).get("session")
         return values[0] if values and values[0] else history.DEFAULT_SESSION
 
+    def isTrustedRequest(self):
+        """Czy zapytanie przyszło od moda albo innego programu na tym komputerze, a nie ze strony w przeglądarce.
+
+        Przeglądarka dodaje nagłówek Origin do zapytań ze skryptów stron (mod i curl go nie wysyłają), a Host
+        inny niż 127.0.0.1/localhost oznacza atak przez podmianę DNS (DNS rebinding). Takie zapytania odrzucamy,
+        żeby strona otwarta w przeglądarce nie zmieniała ustawień ani nie czytała odpowiedzi Claude'a."""
+        if self.headers.get("Origin") is not None:
+            return False
+        port = self.server.server_address[1]
+        return (self.headers.get("Host") or "").lower() in (f"127.0.0.1:{port}", f"localhost:{port}")
+
+    def rejectUntrusted(self):
+        """Odrzuca zapytanie spoza zaufanych (403) i zapisuje to w logu; zwraca, czy odrzucono."""
+        if self.isTrustedRequest():
+            return False
+        logReading(
+            f"BLOCKED  {self.command} {self.route()} (origin: {self.headers.get('Origin')!r}, host: {self.headers.get('Host')!r})"
+        )
+        self.sendJson({"error": "forbidden"}, 403)
+        return True
+
     def do_GET(self):
         """Odpowiada na odczyt stanu i katalogu głosów."""
+        if self.rejectUntrusted():
+            return
         self.server.lastRequest = time.time()
         if self.route() == "/status":
             return self.sendJson(statusPayload(self.server, self.sessionId()))
@@ -204,6 +229,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         """Odpowiada na sterowanie czytaniem i zmiany ustawień; błąd trafia do logu czytania i zwraca 500."""
+        if self.rejectUntrusted():
+            return
         try:
             self.handlePost()
         except Exception as error:
@@ -235,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
             logReading(f"SESSION  {route} kept for {sessionId[:8]} (another chat is reading)")
         elif route == "/speak":
             config = loadConfig()
-            if body.get("force") or (not config["muted"] and config["autoRead"]):
+            if body.get("force") or (not config["muted"] and config["readingMode"] != "manual"):
                 speaker.speak(body.get("text", ""))
             elif not config["muted"]:
                 speaker.prepare(body.get("text", ""))
@@ -265,21 +292,27 @@ class Handler(BaseHTTPRequestHandler):
             speaker.startTurn()
         elif route == "/turn/append":
             config = loadConfig()
-            speaker.appendToTurn(body.get("text", ""), config["autoRead"] and config["liveRead"])
+            speaker.appendToTurn(body.get("text", ""), config["readingMode"])
         elif route == "/turn/mark":
-            speaker.markToolUse()
+            speaker.markToolUse(loadConfig()["readingMode"])
         elif route == "/turn/end":
-            # Tryb Wynik (autoRead bez liveRead): na koniec czyta od pierwszej sekcji ostatniej odpowiedzi.
-            config = loadConfig()
-            isFinalMode = config["autoRead"] and not config["liveRead"]
-            isAnswer = body.get("reason", "answer") == "answer"
-            speaker.endTurn(isAnswer and isFinalMode, startAtFinal=isAnswer and isFinalMode)
+            # Zakończona odpowiedź (nie przerwana): sygnał wyniku i - w trybie Wynik - czytanie ostatniej odpowiedzi.
+            speaker.endTurn(loadConfig()["readingMode"], isAnswer=body.get("reason", "answer") == "answer")
         elif route == "/log":
             # Zdarzenia moda (pytanie, wiadomość, koniec tury) trafiają do tego samego logu co czytanie.
             logReading(f"MOD      {body.get('event', '?')}: {body.get('detail', '')}")
         elif route == "/config":
             logReading(f"CONFIG   {json.dumps(body, ensure_ascii=False)}")
             applyConfig(speaker, body)
+            if self.server.keyDictation:
+                self.server.keyDictation.applyConfig(loadConfig())
+        elif route == "/dictation/capture":
+            # Przypisywanie klawisza dyktowania („key”) albo wysyłania („send”): następny naciśnięty klawisz.
+            if self.server.keyDictation:
+                if body.get("cancel"):
+                    self.server.keyDictation.cancelCapture()
+                else:
+                    self.server.keyDictation.startCapture(body.get("target", "key"))
         elif route == "/install":
             voiceKey = body.get("voice") or (defaultVoiceOf(body["language"]) if body.get("language") else None)
             if voiceKey in loadCatalog():

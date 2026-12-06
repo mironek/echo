@@ -32,6 +32,8 @@ export const styles = {
   settingsHeaderLine: { flexGrow: 1, flexShrink: 1, minWidth: 0, overflow: 'hidden' },
   // Lewa kolumna tabeli ustawień (nazwa); szerokość podaje SettingsBlock.
   settingsLabel: { flexShrink: 0, alignItems: 'center' },
+  // Szary wiersz z objaśnieniem na całą szerokość panelu (np. jak dyktować).
+  settingsNote: { width: '100%' },
   // Miejsce o stałej szerokości na tekst stanu, wyrównany do prawej.
   statusSlot: { justifyContent: 'flex-end', alignItems: 'center', flexShrink: 0, width: STATUS_WIDTH, minWidth: STATUS_WIDTH },
   // Miejsce o stałej szerokości na przycisk z jedną ikoną; przycisk wyśrodkowany, z tłem czy bez.
