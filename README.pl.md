@@ -157,7 +157,7 @@ Sekcja to jeden akapit, nagłówek, punkt listy (także zagnieżdżony) albo wie
 | **Na żywo** (Live) | Każda wiadomość Claude'a jest czytana od razu, gdy się pojawi. Jeśli w trakcie czytania przyjdzie następna, Echo przeczyta ją po skończeniu bieżącej - po kolei, bez pomijania. Kolejne wiadomości oddziela cichy sygnał |
 | **Wynik** | W trakcie pracy Claude'a nic nie jest czytane samo, ale sekcje się zbierają i możesz je puścić przyciskiem ▶. Gdy Claude skończy, Echo zaczyna czytać od **pierwszej sekcji ostatniej odpowiedzi** - tekstu napisanego po ostatnim użyciu narzędzia, czyli podsumowania z wynikami (bez narzędzi: od sekcji 1). Wcześniejsze sekcje zostają: wrócisz do nich przyciskiem ❮. Przerwana odpowiedź (np. gdy zatrzymasz Claude'a) nie jest czytana sama |
 | **Myślenie** | Echo czyta tylko to, co Claude pisze **w trakcie pracy**: wiadomość jest czytana, gdy po niej przyjdzie użycie narzędzia, więc wiadomo, że to nie jest ostateczna odpowiedź. Gdy Claude skończy, odpowiedzi nie czyta: gra dźwięk **wyniku** (po dokończeniu czytanej wiadomości), a ▶ czeka na pierwszej sekcji odpowiedzi |
-| **Ręcznie** | Echo nic nie czyta samo. ▶ czyta od bieżącej sekcji do końca kolejki - w każdej chwili, gdy są sekcje, także w trakcie pracy Claude'a |
+| **Ręcznie** | Echo nic nie czyta samo. ▶ czyta od bieżącej sekcji do końca kolejki - w każdej chwili, gdy są sekcje, także w trakcie pracy Claude'a. Gdy Claude skończy, gra dźwięk **wyniku**, a ▶ czeka na pierwszej sekcji ostatniej odpowiedzi |
 
 Po pauzie (⏸) nowe wiadomości tylko dopisują się do kolejki; czytanie wznowisz przyciskiem ▶. Ostatnia odpowiedź zostaje zapamiętana osobno dla każdego czatu (zob. „Pamięć odpowiedzi” niżej).
 
@@ -180,7 +180,7 @@ Dźwięki oznaczają **początek i koniec czytania**, a nie każdą sekcję:
 - **początek** (rosnące tony) - Echo zaczyna czytać po ciszy,
 - **koniec** (opadające tony) - kolejka się skończyła albo czytanie przerwała pauza lub stop,
 - **między wiadomościami** (jeden, cichszy ton) - tylko w trybie Live, gdy Echo przechodzi do następnej wiadomości Claude'a,
-- **wynik** (trzy rosnące tony) - tylko w trybie Myślenie, gdy Claude skończył i odpowiedź czeka na ▶.
+- **wynik** (trzy rosnące tony) - Claude skończył pracę: w trybach Na żywo i Wynik gra zamiast dźwięku początku (albo między wiadomościami) tuż przed ostatnią odpowiedzią; w trybach Ręcznie i Myślenie gra sam (po dokończeniu czytania), a ▶ czeka na odpowiedzi. Nie gra przy przechodzeniu między sekcjami ani gdy Claude został przerwany.
 
 W ⚙ na liście **Dźwięki** wybierzesz zestaw: **Delikatny** (domyślny), **Dzwonek** lub **Kropla** - po wyborze usłyszysz próbkę - albo **Wyłącz**, żeby czytać bez dźwięków. Pliki `sounds/<zestaw>/start.wav`, `end.wav`, `between.wav` i `answer.wav` leżą w folderze danych wtyczki; serwer tworzy brakujące sam, a możesz je podmienić na własne.
 

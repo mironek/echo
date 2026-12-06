@@ -5,17 +5,19 @@ import time
 
 from . import paths
 from .languages import systemLanguage
-from .startup import defaultConfig
+from .startup import READING_MODES, defaultConfig
 
 # Ustawienia nowej instalacji: z pliku startup.json w folderze wtyczki (opis w README).
 DEFAULT_CONFIG = defaultConfig(systemLanguage())
+# Dawne flagi trybu czytania (zastąpione przez readingMode); usuwane z config.json przy zapisie.
+OLD_READING_FLAGS = ("autoRead", "liveRead", "thinkingRead")
 # Log czytania jest przycinany: po przekroczeniu tego rozmiaru stary trafia do reading.log.1.
 READING_LOG_MAX_BYTES = 512 * 1024
 # Ile znaków wiadomości trafia do logu czytania.
 LOG_PREVIEW_CHARS = 70
 # Klucze, które mod może zmienić przez /config (poza voiceForLanguage, które jest scalane).
 EDITABLE_KEYS = (
-    "language", "speed", "muted", "autoRead", "liveRead", "thinkingRead", "soundCues", "soundPack", "fallbackLanguage", "historyDays",
+    "language", "speed", "muted", "readingMode", "soundCues", "soundPack", "fallbackLanguage", "historyDays",
     "visualizer", "visualizerColor", "pathReading", "linkReading", "announceLinks", "englishPronunciation", "readingIndicator",
     "keyDictation", "dictationKey", "dictationSendKey",
 )
@@ -32,8 +34,25 @@ def loadConfig():
     config = json.loads(json.dumps(DEFAULT_CONFIG))
     if os.path.exists(paths.CONFIG_PATH):
         with open(paths.CONFIG_PATH, encoding="utf-8") as f:
-            config.update(json.load(f))
+            stored = json.load(f)
+        config.update(stored)
+        if "readingMode" not in stored and "autoRead" in stored:
+            # Starszy config.json: tryb zapisany trzema flagami (autoRead, liveRead, thinkingRead).
+            config["readingMode"] = readingModeFromFlags(stored)
+    for key in OLD_READING_FLAGS:
+        config.pop(key, None)
+    if config["readingMode"] not in READING_MODES:
+        config["readingMode"] = DEFAULT_CONFIG["readingMode"]
     return config
+
+
+def readingModeFromFlags(stored):
+    """Tryb czytania ze starych flag config.json."""
+    if not stored.get("autoRead"):
+        return "manual"
+    if stored.get("liveRead"):
+        return "live"
+    return "thinking" if stored.get("thinkingRead") else "final"
 
 
 def saveConfig(config):

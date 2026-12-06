@@ -65,11 +65,6 @@ class EchoServer(ThreadingHTTPServer):
 sectionCountCache = {}
 
 
-def isThinkingMode(config):
-    """Czy wybrany jest tryb Myślenie (czyta tylko wiadomości potwierdzone narzędziem, bez odpowiedzi)."""
-    return bool(config["autoRead"] and config.get("thinkingRead", False) and not config["liveRead"])
-
-
 def sectionCount(messages):
     """Ile sekcji ma odpowiedź złożona z tych wiadomości (z pamięcią podręczną, bo pasek pyta co sekundę)."""
     key = (len(messages), sum(len(m) for m in messages))
@@ -116,9 +111,7 @@ def statusPayload(server, sessionId):
         "language": config["language"],
         "speed": config["speed"],
         "muted": config["muted"],
-        "autoRead": config["autoRead"],
-        "liveRead": config["liveRead"],
-        "thinkingRead": config.get("thinkingRead", False),
+        "readingMode": config["readingMode"],
         "soundCues": config["soundCues"],
         "soundPack": config.get("soundPack", DEFAULT_CUE_PACK),
         "soundPacks": packList(),
@@ -244,7 +237,7 @@ class Handler(BaseHTTPRequestHandler):
             logReading(f"SESSION  {route} kept for {sessionId[:8]} (another chat is reading)")
         elif route == "/speak":
             config = loadConfig()
-            if body.get("force") or (not config["muted"] and config["autoRead"]):
+            if body.get("force") or (not config["muted"] and config["readingMode"] != "manual"):
                 speaker.speak(body.get("text", ""))
             elif not config["muted"]:
                 speaker.prepare(body.get("text", ""))
@@ -274,17 +267,12 @@ class Handler(BaseHTTPRequestHandler):
             speaker.startTurn()
         elif route == "/turn/append":
             config = loadConfig()
-            speaker.appendToTurn(body.get("text", ""), config["autoRead"] and config["liveRead"], isThinkingMode(config))
+            speaker.appendToTurn(body.get("text", ""), config["readingMode"])
         elif route == "/turn/mark":
-            speaker.markToolUse(isThinkingMode(loadConfig()))
+            speaker.markToolUse(loadConfig()["readingMode"])
         elif route == "/turn/end":
-            # Tryb Wynik (autoRead bez liveRead): na koniec czyta od pierwszej sekcji ostatniej odpowiedzi.
-            # Tryb Myślenie: odpowiedzi nie czyta, tylko gra sygnał wyniku i ustawia ▶ na odpowiedzi.
-            config = loadConfig()
-            isThinking = isThinkingMode(config)
-            isFinalMode = config["autoRead"] and not config["liveRead"] and not isThinking
-            isAnswer = body.get("reason", "answer") == "answer"
-            speaker.endTurn(isAnswer and isFinalMode, startAtFinal=isAnswer and isFinalMode, withAnswerCue=isAnswer and isThinking)
+            # Zakończona odpowiedź (nie przerwana): sygnał wyniku i - w trybie Wynik - czytanie ostatniej odpowiedzi.
+            speaker.endTurn(loadConfig()["readingMode"], isAnswer=body.get("reason", "answer") == "answer")
         elif route == "/log":
             # Zdarzenia moda (pytanie, wiadomość, koniec tury) trafiają do tego samego logu co czytanie.
             logReading(f"MOD      {body.get('event', '?')}: {body.get('detail', '')}")

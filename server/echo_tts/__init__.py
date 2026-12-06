@@ -5,4 +5,4 @@ głosów i ich katalogu z Hugging Face (rhasspy/piper-voices).
 """
 
 # Wersja API, którą rozumie mod; mod restartuje serwer, gdy się nie zgadza.
-API_VERSION = 3
+API_VERSION = 4

@@ -157,7 +157,7 @@ A section is one paragraph, heading, list item (nested ones too) or table row - 
 | **Live** | Every message from Claude is read as soon as it appears. If another one arrives while reading, Echo reads it after the current one - in order, without skipping. A quiet sound separates the messages |
 | **Final** | While Claude works, nothing is read on its own, but the sections are collected and you can play them with ▶. When Claude finishes, Echo starts reading from the **first section of the final answer** - the text written after the last tool use, that is the summary with the results (with no tools: from section 1). Earlier sections stay: go back to them with ❮. An interrupted answer (for example when you stop Claude) is not read on its own |
 | **Thinking** | Echo reads only what Claude writes **while working**: a message is read once a tool use follows it, so it is certain it is not the final answer. When Claude finishes, the final answer is not read: Echo plays the **result** sound (after finishing the message it is reading) and ▶ waits at the first section of the answer |
-| **Manual** | Echo never reads on its own. ▶ reads from the current section to the end of the queue - at any time when there are sections, also while Claude is working |
+| **Manual** | Echo never reads on its own. ▶ reads from the current section to the end of the queue - at any time when there are sections, also while Claude is working. When Claude finishes, the **result** sound plays and ▶ waits at the first section of the final answer |
 
 After a pause (⏸) new messages are only added to the queue; resume with ▶. The last answer is remembered separately for each chat (see "Answer memory" below).
 
@@ -180,7 +180,7 @@ Sounds mark the **start and end of reading**, not every section:
 - **start** (rising tones) - Echo starts reading after silence,
 - **end** (falling tones) - the queue is finished or reading was paused or stopped,
 - **between messages** (a single, quieter tone) - only in Live mode, when Echo moves on to Claude's next message,
-- **result** (three rising tones) - only in Thinking mode, when Claude finished and the answer is ready to play with ▶.
+- **result** (three rising tones) - Claude finished the work: in Live and Final modes it plays instead of the start (or between-messages) sound right before the final answer; in Manual and Thinking modes it plays on its own (after the current reading) and ▶ waits at the answer. It does not play when you move between sections or when Claude was interrupted.
 
 In ⚙, the **Sounds** list lets you choose a set: **Soft** (default), **Bell** or **Drop** - you hear a sample when you pick one - or **Off** to read without sounds. The files `sounds/<set>/start.wav`, `end.wav`, `between.wav` and `answer.wav` are in the plugin's data folder; the server creates missing ones itself, and you can replace them with your own.
 

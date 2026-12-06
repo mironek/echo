@@ -1,7 +1,7 @@
 // Ustawienia moda Echo: adresy, czasy, identyfikatory paneli, ikony, szerokości i nazwy głosów.
 
 // Wersja API serwera, którą rozumie ten mod (ta sama co API_VERSION w server/echo_tts/__init__.py).
-export const API_VERSION = 3
+export const API_VERSION = 4
 
 // #region Serwer
 export const SERVER_URL = 'http://127.0.0.1:59125'

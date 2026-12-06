@@ -55,8 +55,11 @@ class Speaker:
         # Tryb Myślenie: do której sekcji wolno czytać samemu (wiadomości potwierdzone użyciem narzędzia jako
         # myślenie); None = bez limitu. Sterowanie użytkownika zdejmuje limit.
         self.readLimit = None
-        # Tryb Myślenie: po dokończeniu czytania zagrać sygnał „wynik” (tura skończyła się w trakcie czytania).
+        # Tryby Ręcznie i Myślenie: po dokończeniu czytania zagrać sygnał „wynik” (tura skończyła się w trakcie czytania).
         self.isAnswerCuePending = False
+        # Tryby Wynik i Na żywo: przed tą sekcją (pierwszą ostatniej odpowiedzi) gra sygnał „wynik” zamiast
+        # dźwięku startu albo między wiadomościami; None = brak. Sterowanie użytkownika go kasuje.
+        self.answerCueIndex = None
         # Wizualizacja czytanej sekcji: identyfikator, krok i poziomy obwiedni (None, gdy nic nie gra).
         self.visual = None
 
@@ -155,6 +158,7 @@ class Speaker:
             self.finalStart = 0
             self.readLimit = None
             self.isAnswerCuePending = False
+            self.answerCueIndex = None
             self.messageStarts = set()
             self.chunks = []
             self.chunkKeys = []
@@ -163,11 +167,12 @@ class Speaker:
             self.error = None
             self.saveTurn()
 
-    def appendToTurn(self, text, isLive, isThinking=False):
-        """Dodaje wiadomość Claude'a jako nowe sekcje; w trybie Live czyta je od razu.
+    def appendToTurn(self, text, mode):
+        """Dodaje wiadomość Claude'a jako nowe sekcje; w trybie Na żywo (mode „live”) czyta je od razu.
 
         Tryb Myślenie (isThinking): wiadomość czeka - przeczytamy ją, gdy po niej Claude użyje narzędzia
         (markToolUse), bo dopiero wtedy wiadomo, że to myślenie, a nie wynik."""
+        isLive, isThinking = mode == "live", mode == "thinking"
         plain = cleanMarkdown(text)
         newChunks = splitIntoChunks(plain)
         if not newChunks:
@@ -219,14 +224,14 @@ class Speaker:
                 self.index = firstNew
                 self.startWorker(isLive=True)
 
-    def markToolUse(self, isThinking=False):
+    def markToolUse(self, mode):
         """Claude użył narzędzia: tekst napisany potem zaczyna ostatnią odpowiedź (tryb Wynik).
 
         Tryb Myślenie: wiadomości przed narzędziem to myślenie - czytamy je (od pierwszej nieprzeczytanej)."""
         with self.lock:
             self.finalStart = len(self.turnMessages)
             self.saveTurn()
-            if isThinking and self.chunks:
+            if mode == "thinking" and self.chunks:
                 # Pierwsza nieprzeczytana sekcja to poprzedni limit (appendToTurn ustawia go na pierwszą czekającą).
                 firstUnread = self.readLimit if self.readLimit is not None else len(self.chunks)
                 self.readLimit = len(self.chunks)
@@ -242,47 +247,43 @@ class Speaker:
             return starts[self.finalStart]
         return 0
 
-    def endTurn(self, shouldReadAll, startAtFinal=False, withAnswerCue=False):
-        """Zamyka odpowiedź; w trybie Wynik czyta od pierwszej sekcji ostatniej odpowiedzi (wcześniejsze zostają, ❮ do nich wraca).
+    def endTurn(self, mode, isAnswer):
+        """Zamyka odpowiedź. Zakończona (nie przerwana) odpowiedź dostaje sygnał „wynik” przed pierwszą sekcją
+        ostatniej odpowiedzi (tekst po ostatnim użyciu narzędzia; bez narzędzi - sekcja 1):
 
-        Tryb Myślenie (withAnswerCue): wyniku nie czyta; gra sygnał „wynik” (po dokończeniu czytania myślenia)
-        i ustawia ▶ na pierwszą sekcję wyniku."""
+        - Wynik: czyta od niej, sygnał zamiast dźwięku startu (wcześniejsze sekcje zostają, ❮ do nich wraca),
+        - Na żywo: sygnał zamiast dźwięku startu albo między wiadomościami, gdy czytanie do niej dojdzie,
+        - Ręcznie i Myślenie: nic więcej nie czyta; sam sygnał (po dokończeniu czytania) i ▶ na odpowiedzi."""
         with self.lock:
-            if withAnswerCue:
-                self.endThinkingTurn()
-                return
-            startIndex = self.finalSectionIndex() if startAtFinal else 0
+            hasAnswer = isAnswer and self.finalStart < len(self.turnMessages) and bool(self.chunks)
+            finalIndex = self.finalSectionIndex()
             logReading(
-                f"END      turn end: {len(self.turnMessages)} message(s), {len(self.chunks)} section(s), "
-                f"read all: {bool(shouldReadAll and self.chunks)}"
-                + (f", from final answer: section {startIndex + 1}" if startAtFinal else "")
+                f"END      turn end ({mode}): {len(self.turnMessages)} message(s), {len(self.chunks)} section(s), "
+                + (f"answer from section {finalIndex + 1}" if hasAnswer else "no answer to announce")
             )
             self.isTurnActive = False
             self.saveTurn()
-            if shouldReadAll and self.chunks:
+            if not hasAnswer:
+                if isAnswer:
+                    self.readLimit = None
+                return
+            if mode == "final":
                 self.stopPlayback()
-                self.index = startIndex
+                self.index = finalIndex
+                self.answerCueIndex = finalIndex
                 self.startWorker()
-
-    def endThinkingTurn(self):
-        """Koniec tury w trybie Myślenie: sygnał „wynik”, gdy jest wynik do przeczytania (wywołanie pod blokadą)."""
-        hasAnswer = self.finalStart < len(self.turnMessages) and bool(self.chunks)
-        logReading(
-            f"END      turn end (thinking mode): {len(self.turnMessages)} message(s), "
-            + (f"answer from section {self.finalSectionIndex() + 1}" if hasAnswer else "no answer after the last tool")
-        )
-        self.isTurnActive = False
-        self.saveTurn()
-        if not hasAnswer:
-            self.readLimit = None
-            return
-        if self.state == "speaking":
-            # Czytanie myślenia jeszcze trwa: sygnał zagra, gdy dojdzie do limitu (przed wynikiem).
-            self.isAnswerCuePending = True
-            return
-        self.readLimit = None
-        self.index = self.finalSectionIndex()
-        playCue("answer")
+            elif mode == "live":
+                # Odpowiedź czeka w kolejce albo właśnie się syntezuje: sygnał zagra tuż przed nią.
+                if self.state == "speaking" and self.index <= finalIndex:
+                    self.answerCueIndex = finalIndex
+            elif self.state == "speaking":
+                # Czytanie (myślenia albo wybrane ręcznie) jeszcze trwa: sygnał zagra, gdy się skończy.
+                self.isAnswerCuePending = True
+            else:
+                self.readLimit = None
+                self.index = finalIndex
+                logReading("CUE      answer (nothing to read)")
+                playCue("answer")
 
     # ----------------------------------------------------------------- głos ---
     def pickVoice(self, text, config):
@@ -318,7 +319,7 @@ class Speaker:
                 return
             if hadNoVoice and voiceKey is not None:
                 config = loadConfig()
-                self.recoverWithFirstVoice(config["autoRead"] and config["liveRead"])
+                self.recoverWithFirstVoice(config["readingMode"] == "live")
                 return
             if voiceKey is None:
                 self.stop()
@@ -343,7 +344,7 @@ class Speaker:
         """Pierwszy głos jest gotowy: wiadomości zebrane bez głosu stają się sekcjami i (Live/Auto) są czytane."""
         self.rebuildChunks()
         logReading(f"VOICE    voice ready ({self.voiceKey}): {len(self.chunks)} section(s) from waiting messages")
-        shouldRead = isLive or (not self.isTurnActive and loadConfig()["autoRead"])
+        shouldRead = isLive or (not self.isTurnActive and loadConfig()["readingMode"] in ("final", "live"))
         if self.chunks and self.state == "idle" and shouldRead:
             self.index = 0
             self.startWorker(isLive=isLive)
@@ -389,7 +390,7 @@ class Speaker:
                 self.stopPlayback()
                 self.state = "paused"
             elif self.chunks:
-                self.readLimit = None
+                self.releaseAutoReading()
                 if self.index >= len(self.chunks):
                     self.index = 0
                 self.startWorker()
@@ -410,7 +411,7 @@ class Speaker:
                 newIndex = max(0, min(count - 1, self.index + delta))
             if newIndex == self.index:
                 return
-            self.readLimit = None
+            self.releaseAutoReading()
             isSpeaking = self.state == "speaking"
             if isSpeaking:
                 self.stopPlayback()
@@ -423,13 +424,19 @@ class Speaker:
         with self.lock:
             if not (0 <= index < len(self.chunks)) or index == self.index:
                 return
-            self.readLimit = None
+            self.releaseAutoReading()
             isSpeaking = self.state == "speaking"
             if isSpeaking:
                 self.stopPlayback()
             self.index = index
             if isSpeaking:
                 self.startWorker()
+
+    def releaseAutoReading(self):
+        """Sterowanie użytkownika: zdejmuje limit trybu Myślenie i kasuje czekające sygnały „wynik”."""
+        self.readLimit = None
+        self.answerCueIndex = None
+        self.isAnswerCuePending = False
 
     def sectionPreviews(self):
         """Początki sekcji do listy na pasku: z oryginalnego Markdownu (tekst do czytania ma w sobie fonemy)."""
@@ -481,7 +488,7 @@ class Speaker:
         with self.lock:
             if self.chunks:
                 self.stopPlayback()
-                self.readLimit = None
+                self.releaseAutoReading()
                 self.index = 0
                 self.startWorker()
 
@@ -554,8 +561,6 @@ class Speaker:
             voice = self.getVoice(self.voiceKey)
             speaker = self.voiceKey.split("#")[1] if "#" in self.voiceKey else None
             speed = float(loadConfig().get("speed", 1.0))
-            if withCue and generation == self.generation:
-                playCue("start", isBlocking=True)
             prepared = None
             isFirstChunk = True
             while True:
@@ -575,9 +580,21 @@ class Speaker:
                     duration = self.trimWav(path, offset)
                 if generation != self.generation:
                     break
-                isNewMessage = i in self.messageStarts and not isFirstChunk
-                if isNewMessage and self.isLiveReading:
-                    playCue("between", isBlocking=True)
+                # Dźwięk wybierany dopiero przed sekcją (po syntezie): w trybie Na żywo koniec tury przychodzi
+                # chwilę po ostatniej wiadomości, więc wtedy już wiadomo, czy to początek wyniku.
+                cue = None
+                if isFirstChunk and withCue:
+                    cue = "start"
+                elif i in self.messageStarts and not isFirstChunk and self.isLiveReading:
+                    cue = "between"
+                with self.lock:
+                    if i == self.answerCueIndex:
+                        cue, self.answerCueIndex = "answer", None
+                        logReading(f"CUE      answer before section {i + 1}")
+                if cue:
+                    playCue(cue, isBlocking=True)
+                if generation != self.generation:
+                    break
                 isFirstChunk = False
                 logReading(f"SECTION  {i + 1}/{len(self.chunks)}: {preview(text)!r}")
                 step, levels = envelopeOf(path)
@@ -614,10 +631,11 @@ class Speaker:
                     self.visual = None
                     self.state = "idle"
                     if self.isAnswerCuePending:
-                        # Tryb Myślenie: myślenie przeczytane, tura skończona - sygnał „wynik”, ▶ czyta wynik.
+                        # Tryby Ręcznie i Myślenie: czytanie skończone, tura też - sygnał „wynik”, ▶ czyta wynik.
                         self.isAnswerCuePending = False
                         self.readLimit = None
                         self.index = self.finalSectionIndex()
+                        logReading("CUE      answer after reading")
                         playCue("answer")
                         return
                     if self.index >= len(self.chunks):
