@@ -13,7 +13,7 @@ import {
 } from './config'
 import { callServer, ensureServer, isReading, logEvent, sendInOrder, storeStatus } from './server'
 import { isVisibleThinking } from './labels'
-import { checkChatLeft, noteBarDrawn } from './visibility'
+import { pauseOnChatLeft } from './visibility'
 import { markerPlan } from './readingMarker'
 import { readStartup } from './setup'
 import { loadActivation, loadUiLanguage, readIsActivated, readReadingMarker, writeSettingsOpen } from './state'
@@ -70,7 +70,7 @@ export const register: Register = on => {
   // Minimalizacja aplikacji nie odłącza czatu, więc czytanie w tle trwa dalej.
   on('session.detach', async ($, e, next) => {
     const result = await next(e)
-    checkChatLeft($)
+    pauseOnChatLeft($)
     return result
   })
 
@@ -152,7 +152,6 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e) => {
-    noteBarDrawn($)
     return renderEchoBar($, $.ui.resolve(e))
   })
   // Wskaźnik czytania: kursywa, linie albo strzałka w tekście (rysuje Claude Code) albo kolor fragmentu (rysuje Echo, wyłączony).
