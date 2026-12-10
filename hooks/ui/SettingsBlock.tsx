@@ -1,6 +1,7 @@
 // Panel ustawień (⚙) obok czatu jako tabela w grupach. Ogólne: interfejs, wersja z przyciskiem aktualizacji. Czytanie: głos („+ Dodaj głos” do panelu
 // języków), lektor, tempo, tryb czytania, wskaźnik czytania, wymowa angielska, ścieżki, linki, pamięć.
-// Pozostałe: dźwięki, wizualizacja, kolor. Dyktowanie (serwer na Windows): dyktowanie z klawisza, klawisz, klawisz wysyłania.
+// Dyktowanie (serwer na Windows): dyktowanie z klawisza, klawisz, klawisz wysyłania. Nawigacja (serwer na Windows):
+// włączenie, klawisze czterech ról i zakres. Dodatki: dźwięki, wizualizacja, kolor.
 // Panel przewija się sam, więc pasek nad polem wpisywania zostaje zawsze widoczny.
 
 import type { ElementTable, EngineInterface, RenderChildren } from 'claude-code'
@@ -110,13 +111,14 @@ function yesNoOptions(): { value: string; label: string }[] {
   ]
 }
 
-// Wiersz klawisza z przypisywaniem naciśnięciem: nazwa i „Zmień”; w trakcie przypisywania prośba
-// o naciśnięcie i „Anuluj”. Klawisz przypisuje serwer (tylko on odróżnia np. prawy Ctrl od lewego).
+// Wiersz klawisza z przypisywaniem naciśnięciem: nazwa (albo „Brak”) i „Zmień”; w trakcie przypisywania prośba
+// o naciśnięcie i „Anuluj”. Klawisz przypisuje serwer (tylko on odróżnia np. prawy Ctrl od lewego i Num Del od Delete)
+// i zabiera go innej roli Echo, która go miała. target: 'key', 'send' albo rola skrótu ('prev', 'toggle'…).
 function KeyRow(
   ui: ElementTable,
   $: EngineInterface,
   s: EchoStatus,
-  target: 'key' | 'send',
+  target: string,
   label: string,
   labelWidth: number,
   keyLabel: string,
@@ -129,7 +131,9 @@ function KeyRow(
           <Button key={`${target}-cancel`} label={t('settings.cancelKey')} onPress={() => void control($, '/dictation/capture', { cancel: true })} />,
         ]
       : [
-          <Text key={`${target}-name`}>{keyLabel}</Text>,
+          <Text key={`${target}-name`} dimColor={!keyLabel}>
+            {keyLabel || t('settings.noKey')}
+          </Text>,
           <Button key={`${target}-change`} label={t('settings.changeKey')} onPress={() => void control($, '/dictation/capture', { target })} />,
         ]
   return SettingsRow(ui, `${target}-key-row`, label, labelWidth, controls)
@@ -171,6 +175,48 @@ function DictationRows(ui: ElementTable, $: EngineInterface, s: EchoStatus, labe
   return rows
 }
 
+// Role skrótów w kolejności przycisków paska (❮ ▶ ❯ ⏹, głośnik) i nazwy ich wierszy.
+const SHORTCUT_ROLES = [
+  { role: 'prev', label: 'settings.shortcutPrev' },
+  { role: 'toggle', label: 'settings.shortcutToggle' },
+  { role: 'next', label: 'settings.shortcutNext' },
+  { role: 'stop', label: 'settings.shortcutStop' },
+  { role: 'mute', label: 'settings.shortcutMute' },
+] as const
+
+// Wiersze grupy „Nawigacja” (tylko serwer na Windows): włączenie skrótów, a gdy włączone - klawisz
+// każdej roli (przypisywany naciśnięciem) i zakres (tylko w Claude albo globalnie, jak przy dyktowaniu).
+function ShortcutRows(ui: ElementTable, $: EngineInterface, s: EchoStatus, labelWidth: number, labels: Record<string, string>) {
+  const { Select } = ui
+  if (!s.keyShortcutsAvailable) return []
+  const rows = [
+    SettingsHeader(ui, 'shortcuts-header', t('settings.groupShortcuts')),
+    SettingsRow(ui, 'key-shortcuts-row', labels.keyShortcuts ?? '', labelWidth, [
+      <Select
+        key="key-shortcuts"
+        options={yesNoOptions()}
+        value={s.keyShortcuts ? 'yes' : 'no'}
+        onSelect={value => void control($, '/config', { keyShortcuts: value === 'yes' })}
+      />,
+    ]),
+  ]
+  if (!s.keyShortcuts) return rows
+  rows.push(
+    ...SHORTCUT_ROLES.map(({ role, label }) =>
+      KeyRow(ui, $, s, role, t(label), labelWidth, s.shortcutKeyNames?.[role] ?? ''),
+    ),
+    SettingsRow(ui, 'shortcut-scope-row', labels.dictationScope ?? '', labelWidth, [
+      <Select
+        key="shortcut-scope"
+        options={DICTATION_SCOPES.map(scope => ({ value: scope, label: t(`dictationScope.${scope}`) }))}
+        value={s.shortcutScope === 'global' ? 'global' : 'claude'}
+        onSelect={value => void control($, '/config', { shortcutScope: value })}
+      />,
+    ]),
+  )
+  return rows
+}
+
 // Jeden wiersz tabeli ustawień: nazwa w lewej kolumnie (stała szerokość), lista i ewentualny przycisk w prawej.
 function SettingsRow(ui: ElementTable, key: string, label: string, labelWidth: number, controls: RenderChildren[]) {
   const { Box, Text } = ui
@@ -202,7 +248,7 @@ function SettingsHeader(ui: ElementTable, key: string, title: string) {
   )
 }
 
-// Rysuje panel ustawień jako tabelę w grupach (Ogólne, Czytanie, Pozostałe): nazwa po lewej, wybór po prawej.
+// Rysuje panel ustawień jako tabelę w grupach (Ogólne, Czytanie, Dyktowanie, Nawigacja, Dodatki): nazwa po lewej, wybór po prawej.
 export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatus, version: string) {
   const { Box, Button, Select, Text } = ui
   const fixedVoice = s.language !== 'auto' ? currentVoiceOf(s, s.language) : undefined
@@ -233,6 +279,8 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
     dictationKey: t('settings.dictationKey'),
     dictationSend: t('settings.dictationSend'),
     dictationScope: t('settings.dictationScope'),
+    keyShortcuts: t('settings.keyShortcuts'),
+    ...Object.fromEntries(SHORTCUT_ROLES.map(({ role, label }) => [`shortcut-${role}`, t(label)])),
   }
   const labelWidth = Math.max(...Object.values(labels).map(label => label.length)) + SETTINGS_LABEL_GAP
 
@@ -357,6 +405,8 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
       {SettingsRow(ui, 'clear-memory-row', '', labelWidth, [
         <Button key="clear-memory" label={t('settings.clearMemory')} onPress={() => void clearMemory($)} />,
       ])}
+      {DictationRows(ui, $, s, labelWidth, labels)}
+      {ShortcutRows(ui, $, s, labelWidth, labels)}
       {SettingsHeader(ui, 'extras-header', t('settings.groupExtras'))}
       {SettingsRow(ui, 'sounds-row', labels.sounds, labelWidth, [
         <Select
@@ -386,7 +436,6 @@ export function SettingsBlock(ui: ElementTable, $: EngineInterface, s: EchoStatu
             onSelect={value => void control($, '/config', { visualizerColor: value })}
           />,
         ])}
-      {DictationRows(ui, $, s, labelWidth, labels)}
     </Box>
   )
 }

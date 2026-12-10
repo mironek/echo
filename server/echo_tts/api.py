@@ -25,6 +25,8 @@ IDLE_EXIT_SECONDS = 4 * 3600
 # Co ile sekund sprzątać wygasłe odpowiedzi zapisanych sesji.
 PURGE_INTERVAL_SECONDS = 24 * 3600
 # Trasy sterowania przez użytkownika: przełączają serwer na sesję, z której przyszły (przerywając inną).
+# Czat uznajemy za widoczny na ekranie, gdy jego pasek pytał o stan najwyżej tyle sekund temu (pasek pyta co 1 s).
+VISIBLE_SESSION_SECONDS = 3.0
 USER_ROUTES = ("/play", "/toggle", "/next", "/prev", "/goto", "/stop", "/replay", "/resume", "/speak")
 
 
@@ -44,9 +46,22 @@ class EchoServer(ThreadingHTTPServer):
         self.speaker = Speaker()
         # Dyktowanie z klawisza (KeyDictation), ustawiane przez main.py tylko na Windows.
         self.keyDictation = None
+        # Skróty numpada (KeyShortcuts), też tylko na Windows.
+        self.keyShortcuts = None
+        # Kiedy pasek którego czatu ostatnio pytał o stan (sesja → czas): po tym skróty wiedzą, który czat jest na ekranie.
+        self.statusPolls = {}
         self.lastRequest = time.time()
         # Po pobraniu głosu lektor wybiera go od razu (ważne przy pierwszej instalacji, gdy głosów jeszcze nie ma).
         onVoiceInstalled.append(self.speaker.changeVoice)
+
+    def visibleSession(self):
+        """Czat na ekranie (do skrótów): załadowany, jeśli jego pasek jest widoczny, inaczej ten, który ostatnio pytał o stan."""
+        now = time.time()
+        recent = {session: at for session, at in list(self.statusPolls.items()) if now - at <= VISIBLE_SESSION_SECONDS}
+        self.statusPolls = recent
+        if self.speaker.sessionId in recent:
+            return self.speaker.sessionId
+        return max(recent, key=recent.get) if recent else None
 
     def watchIdle(self):
         """Wyłącza serwer po długim czasie bez zapytań i raz na dobę sprząta wygasłe odpowiedzi sesji."""
@@ -126,6 +141,7 @@ def statusPayload(server, sessionId):
         "queued": list(downloadState["queue"]),
         "downloadError": downloadState["error"],
         **(server.keyDictation.status() if server.keyDictation else {"keyDictationAvailable": False}),
+        **(server.keyShortcuts.status() if server.keyShortcuts else {"keyShortcutsAvailable": False}),
     }
 
 
@@ -229,7 +245,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.server.lastRequest = time.time()
         if self.route() == "/status":
-            return self.sendJson(statusPayload(self.server, self.sessionId()))
+            sessionId = self.sessionId()
+            if sessionId != history.DEFAULT_SESSION:
+                self.server.statusPolls[sessionId] = time.time()
+            return self.sendJson(statusPayload(self.server, sessionId))
         if self.route() == "/catalog":
             return self.sendJson(catalogForUi())
         self.sendJson({"error": "not found"}, 404)
@@ -321,6 +340,8 @@ class Handler(BaseHTTPRequestHandler):
             applyConfig(speaker, body)
             if self.server.keyDictation:
                 self.server.keyDictation.applyConfig(loadConfig())
+            if self.server.keyShortcuts:
+                self.server.keyShortcuts.applyConfig(loadConfig())
         elif route == "/dictation/capture":
             # Przypisywanie klawisza dyktowania („key”) albo wysyłania („send”): następny naciśnięty klawisz.
             if self.server.keyDictation:

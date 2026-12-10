@@ -4,6 +4,7 @@
 import {
   DEFAULT_SLOT_WIDTH,
   ICON_BUTTON_WIDTH,
+  SECTION_SLOT_WIDTH,
   SPEAKER_INDENT,
   DOT_TEXT_GAP,
   STATUS_WIDTH,
@@ -40,12 +41,12 @@ export const styles = {
   iconSlot: { alignItems: 'center', justifyContent: 'center', width: ICON_BUTTON_WIDTH, minWidth: ICON_BUTTON_WIDTH, flexShrink: 0 },
   // Tekst nieaktywnego przycisku: najciemniejszy kolor tekstu z motywu (przycisk jest wtedy bez tła i ramki).
   disabledText: { color: 'subtle' },
-  // Odtwarzacz: ⏹, ▶ i para ❮ ❯ z odstępem jednego znaku między nimi.
+  // Odtwarzacz: ⏹ i trójka ❮ ▶ ❯ z odstępem jednego znaku między nimi.
   transportGroup: { alignItems: 'center', gap: 1, flexShrink: 0 },
-  // Para przycisków z ikonami tuż obok siebie (❮ ❯ oraz ⚙ ?), bez dodatkowych odstępów.
+  // Przyciski z ikonami tuż obok siebie (❮ ▶ ❯ oraz ⚙ ?), bez dodatkowych odstępów.
   buttonGroup: { alignItems: 'center', gap: 0, flexShrink: 0 },
   // Miejsce o stałej szerokości na listę sekcji (szerokość podaje PlayerControls); lista przy lewej krawędzi, za ❮ ❯ (odstęp daje pasek).
-  sectionSlot: { alignItems: 'center', justifyContent: 'flex-start', flexShrink: 0 },
+  sectionSlot: { alignItems: 'center', justifyContent: 'flex-start', flexShrink: 0, width: SECTION_SLOT_WIDTH, minWidth: SECTION_SLOT_WIDTH },
   // Pole głośnika: naturalna szerokość (większa ikona nie mieści się w stałym polu iconSlot i była ściskana).
   soundSlot: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   // Etykieta i lista tuż obok siebie (np. „Czytanie:” i tryb autoczytania na pasku), z dodatkowym odstępem

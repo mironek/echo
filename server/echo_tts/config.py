@@ -19,7 +19,8 @@ LOG_PREVIEW_CHARS = 70
 EDITABLE_KEYS = (
     "language", "speed", "muted", "readingMode", "answerCue", "soundCues", "soundPack", "fallbackLanguage", "historyDays",
     "visualizer", "visualizerColor", "pathReading", "linkReading", "announceLinks", "englishPronunciation", "readingIndicator",
-    "keyDictation", "dictationKey", "dictationSendKey", "dictationScope",
+    "keyDictation", "dictationKey", "dictationSendKey", "dictationScope", "keyShortcuts", "shortcutScope",
+    "shortcutPrevKey", "shortcutToggleKey", "shortcutNextKey", "shortcutStopKey", "shortcutMuteKey",
 )
 
 

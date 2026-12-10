@@ -34,7 +34,11 @@ export const HELP_FILES_BY_LANGUAGE: Record<string, string> = { pl: 'README.pl.m
 // #region Pasek
 // \uFE0E wymusza zwykły znak tekstowy zamiast szerszego emoji (⏹ ▶ ⏸ bywają rysowane jako emoji).
 export const PLAY_ICON = '▶\uFE0E'
-export const PAUSE_ICON = '⏸\uFE0E'
+// Pauza jako jeden znak „∥” (U+2225): przycisk rysuje pierwszy znak jak ikonę, a dalsze mniejsze, więc dwa znaki się nie nadają.
+export const PAUSE_ICON = '\u2225'
+// Rozmiar pauzy i odstęp za nią (zwykła czcionka, np. '\u2009'), gdy ikona stoi krzywo w polu przycisku.
+export const PAUSE_ICON_SIZE = 'heading'
+export const PAUSE_ICON_PAD = ''
 export const PREV_ICON = '❮'
 export const NEXT_ICON = '❯'
 export const STOP_ICON = '⏹\uFE0E'
@@ -65,6 +69,9 @@ export const PX_PER_CELL = 8
 // Ile znaków początku sekcji pokazuje lista sekcji (między ❮ i ❯); 0 = same numery. Etykiety mają stałą szerokość,
 // a zamknięta lista pokazuje etykietę wybranej opcji (API nie ma osobnego tekstu), więc to też szerokość na pasku.
 export const SECTION_PREVIEW_CHARS = 12
+// Stała szerokość pola listy sekcji na pasku (w znakach): czcionka listy jest proporcjonalna, więc etykiety o tej samej
+// liczbie znaków mają różną szerokość i pasek skakał. Za mało = lista wchodzi na tryb czytania, za dużo = przerwa przed nim.
+export const SECTION_SLOT_WIDTH = 21
 // Ikony panelu języków: pobierz (strzałka w dół z kreską), usuń, w trakcie pobierania.
 export const DOWNLOAD_ICON = '⤓'
 // Znacznik domyślnego głosu języka i jego kolor (pomarańczowy z logo Echo).
@@ -87,8 +94,9 @@ export const ACTION_EXTRA_WIDTH = 4
 // Ilu lektorów modelu pokazać po rozwinięciu (reszta jako „…i jeszcze N”).
 export const MAX_SPEAKERS_SHOWN = 30
 // Tryb czytania (ustawienia): Ręcznie (nic samo), Wynik (po zakończeniu pracy), Myślenie (tylko wiadomości w trakcie
-// pracy, na koniec sygnał wyniku), Na żywo (na bieżąco).
-export const READING_MODES = ['manual', 'final', 'thinking', 'live'] as const
+// pracy, na koniec sygnał wyniku), Wszystko (`live`, na bieżąco).
+// Kolejność na listach: od najmniej do najwięcej czytania samemu (Ręcznie, Myślenie, Wynik, Wszystko).
+export const READING_MODES = ['manual', 'thinking', 'final', 'live'] as const
 // Gdzie działa klawisz dyktowania: tylko w oknie Claude na wierzchu albo w każdym programie.
 export const DICTATION_SCOPES = ['claude', 'global'] as const
 // Opcje pamięci odpowiedzi każdego czatu, w dniach (0 = nie zapisywać na dysku).
