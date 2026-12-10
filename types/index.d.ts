@@ -35,7 +35,14 @@ export type EchoStatus = {
   dictationSendKeyName?: string
   // Gdzie działa klawisz dyktowania: 'claude' (tylko w oknie Claude na wierzchu) albo 'global' (wszędzie).
   dictationScope?: string
-  capturingKey?: 'key' | 'send' | null
+  // Która rola czeka na klawisz: 'key', 'send', 'prev', 'toggle', 'next', 'stop' albo null.
+  capturingKey?: string | null
+  // Skróty numpada (serwer na Windows): włączenie i zakres ('claude' albo 'global').
+  keyShortcutsAvailable?: boolean
+  keyShortcuts?: boolean
+  shortcutScope?: string
+  // Nazwy klawiszy skrótów według roli (prev, toggle, next, stop); pusty tekst = brak klawisza.
+  shortcutKeyNames?: Record<string, string>
   // Klucze bloków Markdownu czytanej sekcji (początki tekstu); null, gdy nic nie jest czytane.
   reading: string[] | null
   // Początki sekcji do listy sekcji na pasku (puste dla niezaładowanej sesji).

@@ -82,7 +82,7 @@ Echo samo przygotowuje wszystko w folderze danych wtyczki; na pasku widać post�
 
 O każdym etapie informują powiadomienia. Dopóki nie klikniesz **Uruchom Echo**, Echo nic nie czyta i niczego nie zmienia w Claude Code.
 
-Od razu po instalacji: interfejs po angielsku, tryb **Live**, Głos **Auto**, dźwięki **Delikatny**, pamięć **30 dni** - wszystko to ustala plik `startup.json` (niżej).
+Od razu po instalacji: interfejs po angielsku, tryb **Wszystko**, Głos **Auto**, dźwięki **Delikatny**, pamięć **30 dni** - wszystko to ustala plik `startup.json` (niżej).
 
 Jeśli czegoś brakuje (np. Pythona), pasek pokaże komunikat i przycisk **Uruchom**, żeby spróbować ponownie.
 
@@ -93,7 +93,7 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | Klucz | Domyślnie | Znaczenie |
 |---|---|---|
 | `uiLanguage` | `"en"` | Język interfejsu Echo: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
-| `readingMode` | `"live"` | Tryb autoczytania: `manual` (Ręcznie), `final` (Wynik; dawne `auto` też działa), `thinking` (Myślenie), `live` |
+| `readingMode` | `"live"` | Tryb autoczytania: `manual` (Ręcznie), `thinking` (Myślenie), `final` (Wynik; dawne `auto` też działa), `live` (Wszystko) |
 | `answerCue` | `true` | Dźwięk **wyniku** na koniec pracy Claude'a (`true`/`false`; `false` = tylko dźwięki startu i końca) |
 | `voice` | `"auto"` | Głos: `auto` (rozpoznaje język odpowiedzi) albo kod języka, np. `pl` |
 | `fallbackLanguage` | `"system"` | Język, gdy Auto nie rozpozna tekstu: `system` (język systemu, jeśli ma zainstalowany głos) albo kod języka |
@@ -105,10 +105,13 @@ Plik `startup.json` w folderze wtyczki ustala, jak Echo działa zaraz po instala
 | `linkReading` | `"descriptive"` | Czytanie linków: `literal` (adres dosłownie), `descriptive` (co to jest i gdzie, np. "repozytorium echo użytkownika mironek", "wideo na YouTube") albo `nameOnly` (samo co to jest, np. "repozytorium echo"); w dwóch ostatnich kody i identyfikatory nie są czytane. Klikalne linki (http/https, linki Markdown) zaczynają się od "link do", gdy włączone jest `announceLinks`; zwykły tekst typu `www.example.com` nigdy |
 | `announceLinks` | `true` | Zapowiedź "link do" przed klikalnymi linkami (`true`/`false`) |
 | `readingIndicator` | `"arrow"` | Wskaźnik czytanej sekcji w odpowiedzi: `off` (wyłączony), `italic` (kursywa), `lines` (linia nad i pod sekcją) albo `arrow` ("▶" na początku sekcji) |
-| `keyDictation` | `false` | Dyktowanie z klawisza w aplikacji Claude (Windows) |
-| `dictationKey` | `163` | Kod tego klawisza (kod wirtualnego klawisza Windows; `163` = prawy Ctrl) |
-| `dictationSendKey` | `161` | Klawisz trzymany przy puszczeniu klawisza dyktowania, żeby wysłać wiadomość (`161` = prawy Shift, `16` = dowolny Shift) |
+| `keyDictation` | `true` | Dyktowanie z klawisza w aplikacji Claude (Windows) |
+| `dictationKey` | `106` | Kod tego klawisza (kod wirtualnego klawisza Windows; `106` = Num *, `163` = prawy Ctrl; kody jak w `shortcutPrevKey`) |
+| `dictationSendKey` | `109` | Klawisz trzymany przy puszczeniu klawisza dyktowania, żeby wysłać wiadomość (`109` = Num -, `161` = prawy Shift, `16` = dowolny Shift) |
 | `dictationScope` | `"claude"` | Gdzie działa klawisz dyktowania: `claude` (tylko gdy aplikacja Claude jest na wierzchu) albo `global` (w każdym programie; okno Claude musi być na ekranie, może być zasłonięte, ale nie zminimalizowane) |
+| `keyShortcuts` | `true` | Skróty klawiszowe czytania (Windows): poprzednia sekcja, odtwórz/pauza, następna sekcja, stop (gdy nic nie gra: odtwórz od początku) |
+| `shortcutPrevKey`, `shortcutToggleKey`, `shortcutNextKey`, `shortcutStopKey`, `shortcutMuteKey` | `549`, `524`, `551`, `557`, `558` | Klawisze skrótów: kod wirtualnego klawisza Windows, plus `512` dla samego klawisza numpada albo `256` dla samego osobnego klawisza (np. Delete i Num Del mają ten sam kod); `0` = brak klawisza. Domyślnie Num 4, Num 5, Num 6, Num 0, Num Del przy wyłączonym NumLocku |
+| `shortcutScope` | `"claude"` | Gdzie działają skróty: `claude` (tylko gdy aplikacja Claude jest na wierzchu) albo `global` (w każdym programie) |
 | `englishPronunciation` | `true` | Angielskie słowa (kod, nazwy plików, opisy linków, angielskie zdania, częste angielskie słowa) czytane polskim głosem z angielską wymową (`true`/`false`; na razie tylko po polsku) |
 | `visualizerColor` | `"orange"` | Kolor wizualizacji: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` albo własny `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Głosy pobierane przy pierwszym uruchomieniu (klucze z katalogu Piper) |
@@ -133,14 +136,15 @@ Pasek nad polem wiadomości:
 
 | Element | Działanie |
 |---|---|
-| Lista sekcji (np. 3/12 i początek sekcji, tuż przed ❮ ❯) | Wybór sekcji: w trakcie czytania Echo od razu ją czyta, inaczej tylko ją wybiera (▶ zacznie od niej) |
-| Tryb autoczytania (za listą sekcji) | Ta sama lista co w ⚙ → *Tryb autoczytania*: zmiana trybu na bieżąco (Ręcznie / Wynik / Myślenie / Na żywo) |
+| Lista sekcji (np. 3/12 i początek sekcji, tuż za ❮ ▶ ❯) | Wybór sekcji: w trakcie czytania Echo od razu ją czyta, inaczej tylko ją wybiera (▶ zacznie od niej) |
+| Tryb autoczytania (za listą sekcji) | Ta sama lista co w ⚙ → *Tryb autoczytania*: zmiana trybu na bieżąco (Ręcznie / Myślenie / Wynik / Wszystko) |
 | 🔊 / 🔇 (za trybem autoczytania) | Wyciszenie: 🔊 - Echo działa jak zwykle; po kliknięciu 🔇 - Echo samo milczy: nic nie czyta automatycznie i nie gra dźwięku wyniku, niezależnie od trybu autoczytania (tryb się nie zmienia). Wyciszenie w trakcie czytania od razu robi pauzę. ▶ dalej czyta |
 | ❮ i ❯ | Poprzednia i następna sekcja; w trakcie czytania od razu ją czytają. W trakcie czytania zatrzymują się na pierwszej i ostatniej sekcji; gdy czytanie jest zatrzymane, zawijają się (z pierwszej ❮ idzie na ostatnią, z ostatniej ❯ na pierwszą) |
 | ▶ / ⏸ | Czyta bieżącą sekcję od jej początku / pauzuje ją |
 | ⏹ | Zatrzymuje czytanie i wraca do pierwszej sekcji (wyszarzony, gdy nic nie jest czytane) |
+| Skróty klawiszowe (Windows) | Po włączeniu ⚙ → *Klawisze nawigacji* ❮, ▶/⏸, ❯ i ⏹ mają też klawisze; klawisz stopu wciśnięty ponownie włącza czytanie, a klawisz wyciszenia przełącza 🔊/🔇. Domyślnie numpad przy wyłączonym NumLocku (Num 4, Num 5, Num 6, Num 0, układ jak przyciski, i Num Del do wyciszenia); gdy numpad wpisuje cyfry, działa normalnie. *Zmień* przypisuje inny klawisz; klawisz, który ma już inną rolę w Echo (dyktowanie, wysyłanie, inny skrót), jest jej zabierany i tamta rola zostaje bez klawisza. *Klawisze aktywne* decyduje, czy działają tylko w Claude, czy wszędzie |
 | Status (po prawej, przed ⚙) | W trakcie czytania animowana wizualizacja mowy (Fala, Słupki albo Kropka - wybór w ⚙ → Wizualizacja); poza czytaniem szary tekst: pauza, gotowy, instalacja głosu |
-| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs, Wersja i Sprawdź aktualizacje; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb autoczytania (Ręcznie / Wynik / Myślenie / Na żywo, opis w „Kiedy Echo czyta” poniżej), Dźwięk wyniku, Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Pozostałe**: Dźwięki, Wizualizacja, Kolor |
+| ⚙ | Otwiera/zamyka panel **Ustawienia Echo** obok czatu (z własnym przewijaniem, pasek zostaje na miejscu): w grupach - **Ogólne**: Interfejs, Wersja i Sprawdź aktualizacje; **Czytanie**: Głos, + Dodaj głos, Lektor, Tempo, Tryb autoczytania (Ręcznie / Myślenie / Wynik / Wszystko, opis w „Kiedy Echo czyta” poniżej), Dźwięk wyniku, Wskaźnik czytania, Wymowa angielska, Czytanie ścieżek, Czytanie linków, Rozpoznawaj hiperlink, Pamięć i Wyczyść wszystko; **Dyktowanie** (Windows); **Nawigacja** (Windows): Klawisze nawigacji, Poprzednia sekcja, Odtwórz/pauza, Następna sekcja, Start/stop, Wyciszenie, Klawisze aktywne; **Dodatki**: Dźwięki, Wizualizacja, Kolor |
 | Głos | **Auto** (rozpoznaje język odpowiedzi) albo konkretny język i głos, np. „Polski: Bass”; zmiana działa od razu |
 | Lektor | Pojawia się pod listą Głos, gdy wybrany model ma kilku lektorów (np. Semaine: Obadiah, Poppy…) |
 | + Dodaj głos (pod Głos) | Przechodzi do panelu języków (panel ustawień się zamyka; wrócisz do niego przez ⚙) |
@@ -158,7 +162,7 @@ Sekcja to jeden akapit, nagłówek, punkt listy (także zagnieżdżony) albo wie
 
 | Tryb | Co się dzieje |
 |---|---|
-| **Na żywo** (Live) | Każda wiadomość Claude'a jest czytana od razu, gdy się pojawi. Jeśli w trakcie czytania przyjdzie następna, Echo przeczyta ją po skończeniu bieżącej - po kolei, bez pomijania. Kolejne wiadomości oddziela cichy sygnał |
+| **Wszystko** | Każda wiadomość Claude'a jest czytana od razu, gdy się pojawi. Jeśli w trakcie czytania przyjdzie następna, Echo przeczyta ją po skończeniu bieżącej - po kolei, bez pomijania. Kolejne wiadomości oddziela cichy sygnał |
 | **Wynik** | W trakcie pracy Claude'a nic nie jest czytane samo, ale sekcje się zbierają i możesz je puścić przyciskiem ▶. Gdy Claude skończy, Echo zaczyna czytać od **pierwszej sekcji ostatniej odpowiedzi** - tekstu napisanego po ostatnim użyciu narzędzia, czyli podsumowania z wynikami (bez narzędzi: od sekcji 1). Wcześniejsze sekcje zostają: wrócisz do nich przyciskiem ❮. Przerwana odpowiedź (np. gdy zatrzymasz Claude'a) nie jest czytana sama |
 | **Myślenie** | Echo czyta tylko to, co Claude pisze **w trakcie pracy**: wiadomość jest czytana, gdy po niej przyjdzie użycie narzędzia, więc wiadomo, że to nie jest ostateczna odpowiedź. Gdy Claude skończy, odpowiedzi nie czyta: gra dźwięk **wyniku** (po dokończeniu czytanej wiadomości), a ▶ czeka na pierwszej sekcji odpowiedzi |
 | **Ręcznie** | Echo nic nie czyta samo. ▶ czyta od bieżącej sekcji do końca kolejki - w każdej chwili, gdy są sekcje, także w trakcie pracy Claude'a. Gdy Claude skończy, gra dźwięk **wyniku**, a ▶ czeka na pierwszej sekcji ostatniej odpowiedzi |
@@ -171,10 +175,10 @@ Po pauzie (⏸) nowe wiadomości tylko dopisują się do kolejki; czytanie wznow
 
 Gdy dyktujesz w aplikacji Claude (przycisk mikrofonu), Echo **od razu wstrzymuje czytanie**, bez dźwięku końca - inaczej dyktowanie złapałoby głos Echo. Bieżąca sekcja zostaje, więc ▶ ją wznowi.
 
-**Dyktowanie z klawisza** (⚙ → **Dyktowanie**: *Dyktowanie z klawisza*, *Przytrzymaj klawisz*, *Wyślij z klawiszem*, *Wykrywanie wciśnięcia*; domyślnie wyłączone): przytrzymaj klawisz (domyślnie **prawy Ctrl**), żeby dyktować, puść, żeby skończyć - tekst zostaje w polu wiadomości. **Nagraj i wyślij**: trzymaj klawisz wysyłania (domyślnie **prawy Shift**) w chwili puszczenia klawisza dyktowania - Echo czeka na tekst z dyktowania i wysyła wiadomość. Klawisz wysyłania możesz w trakcie dyktowania wcisnąć i puścić (rozmyślić się); liczy się jego stan przy puszczeniu, a puszczenie obu klawiszy naraz (klawisz wysyłania do 0,4 s wcześniej) też wysyła. Wysyłane jest to, co jest w polu wiadomości, także gdy nic nowego nie zostało podyktowane; pusta wiadomość nie jest wysyłana.
+**Dyktowanie z klawisza** (⚙ → **Dyktowanie**: *Dyktowanie z klawisza*, *Przytrzymaj klawisz*, *Wyślij z klawiszem*, *Klawisze aktywne*; domyślnie wyłączone): przytrzymaj klawisz (domyślnie **prawy Ctrl**), żeby dyktować, puść, żeby skończyć - tekst zostaje w polu wiadomości. **Nagraj i wyślij**: trzymaj klawisz wysyłania (domyślnie **prawy Shift**) w chwili puszczenia klawisza dyktowania - Echo czeka na tekst z dyktowania i wysyła wiadomość. Klawisz wysyłania możesz w trakcie dyktowania wcisnąć i puścić (rozmyślić się); liczy się jego stan przy puszczeniu, a puszczenie obu klawiszy naraz (klawisz wysyłania do 0,4 s wcześniej) też wysyła. Wysyłane jest to, co jest w polu wiadomości, także gdy nic nowego nie zostało podyktowane; pusta wiadomość nie jest wysyłana.
 
 - Klawisz włącza dyktowanie tylko wtedy, gdy aplikacja Claude jest na wierzchu i otwarty jest czat z polem wiadomości (nie w Plugins, ustawieniach ani wyszukiwaniu). W trakcie nagrywania możesz przejść do innych okien - liczy się tylko puszczenie klawisza.
-- **Wykrywanie wciśnięcia** → *Globalnie*: klawisz działa w każdym programie (przeglądarka, edytor). Echo nagrywa w oknie Claude w tle, a program, w którym jesteś, nie traci fokusu. Okno Claude musi być na ekranie z otwartym czatem - może być zasłonięte innymi oknami, ale nie zminimalizowane.
+- **Klawisze aktywne** → *Globalnie*: klawisz działa w każdym programie (przeglądarka, edytor). Echo nagrywa w oknie Claude w tle, a program, w którym jesteś, nie traci fokusu. Okno Claude musi być na ekranie z otwartym czatem - może być zasłonięte innymi oknami, ale nie zminimalizowane.
 - Klawisz dyktowania, który wpisuje znak (np. `/` albo `~`), nadal go wpisuje: krótkie stuknięcie oddaje znak, tak samo szybkie pisanie (`/e` bez puszczenia `/`); dyktowanie włącza tylko przytrzymanie.
 - Krótkie stuknięcie nigdy nic nie nagrywa. Inny klawisz (poza klawiszem wysyłania) naciśnięty przed startem nagrywania albo w jego pierwszej sekundzie (np. Ctrl+C) oznacza zwykły skrót: nic nie zostaje nagrane ani wysłane.
 - **Zmień** przypisuje klawisz (dyktowania albo wysyłania): naciśnij go (Esc anuluje). Nie można użyć liter, cyfr, Enter, Spacji, Esc, Tab ani klawiszy Windows.
@@ -186,8 +190,8 @@ Dźwięki oznaczają **początek i koniec czytania**, a nie każdą sekcję:
 
 - **początek** (rosnące tony) - Echo zaczyna czytać po ciszy,
 - **koniec** (opadające tony) - kolejka się skończyła albo czytanie przerwała pauza lub stop,
-- **między wiadomościami** (jeden, cichszy ton) - tylko w trybie Live, gdy Echo przechodzi do następnej wiadomości Claude'a,
-- **wynik** (trzy rosnące tony) - Claude skończył pracę: w trybach Na żywo i Wynik gra zamiast dźwięku początku (albo między wiadomościami) tuż przed ostatnią odpowiedzią; w trybach Ręcznie i Myślenie gra sam (po dokończeniu czytania), a ▶ czeka na odpowiedzi. Nie gra przy przechodzeniu między sekcjami ani gdy Claude został przerwany. Wyłączysz go w ⚙ → **Dźwięk wyniku**: wtedy ostatnia odpowiedź zaczyna się zwykłym dźwiękiem początku, a czytanie kończy dźwiękiem końca.
+- **między wiadomościami** (jeden, cichszy ton) - tylko w trybie Wszystko, gdy Echo przechodzi do następnej wiadomości Claude'a,
+- **wynik** (trzy rosnące tony) - Claude skończył pracę: w trybach Wszystko i Wynik gra zamiast dźwięku początku (albo między wiadomościami) tuż przed ostatnią odpowiedzią; w trybach Ręcznie i Myślenie gra sam (po dokończeniu czytania), a ▶ czeka na odpowiedzi. Nie gra przy przechodzeniu między sekcjami ani gdy Claude został przerwany. Wyłączysz go w ⚙ → **Dźwięk wyniku**: wtedy ostatnia odpowiedź zaczyna się zwykłym dźwiękiem początku, a czytanie kończy dźwiękiem końca.
 
 W ⚙ na liście **Dźwięki** wybierzesz zestaw: **Delikatny** (domyślny), **Dzwonek** lub **Kropla** - po wyborze usłyszysz próbkę - albo **Wyłącz**, żeby czytać bez dźwięków. Pliki `sounds/<zestaw>/start.wav`, `end.wav`, `between.wav` i `answer.wav` leżą w folderze danych wtyczki; serwer tworzy brakujące sam, a możesz je podmienić na własne.
 

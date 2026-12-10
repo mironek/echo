@@ -119,7 +119,7 @@ export function sectionCounter(index: number, total: number): string {
   return current.padStart(COUNTER_DIGITS, PAD_SPACE) + '/' + String(total).padEnd(COUNTER_DIGITS, PAD_SPACE)
 }
 
-// Tryb czytania z ustawień serwera: Ręcznie (nic samo), Wynik (po zakończeniu pracy), Myślenie, Na żywo (na bieżąco).
+// Tryb czytania z ustawień serwera: Ręcznie (nic samo), Wynik (po zakończeniu pracy), Myślenie, Wszystko (`live`, na bieżąco).
 export function readingModeOf(s: EchoStatus): (typeof READING_MODES)[number] {
   return READING_MODES.includes(s.readingMode as never) ? (s.readingMode as (typeof READING_MODES)[number]) : 'live'
 }

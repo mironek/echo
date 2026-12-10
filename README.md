@@ -82,7 +82,7 @@ Echo sets everything up by itself in the plugin's data folder; the bar shows the
 
 Pop-up notifications tell you about each step. Until you press **Start Echo**, Echo reads nothing and changes nothing in Claude Code.
 
-Right after installation: English interface, **Live** mode, Voice **Auto**, **Soft** sounds, **30 days** of memory - all of it is set by the `startup.json` file (below).
+Right after installation: English interface, **All** mode, Voice **Auto**, **Soft** sounds, **30 days** of memory - all of it is set by the `startup.json` file (below).
 
 If something is missing (for example Python), the bar shows a message and a **Start** button to try again.
 
@@ -93,7 +93,7 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | Key | Default | Meaning |
 |---|---|---|
 | `uiLanguage` | `"en"` | Echo interface language: `en`, `pl`, `de`, `fr`, `it`, `es`, `pt`, `ru`, `uk`, `ja`, `zh` |
-| `readingMode` | `"live"` | Auto-read mode: `manual`, `final` (the older `auto` also works), `thinking`, `live` |
+| `readingMode` | `"live"` | Auto-read mode: `manual` (Manual), `thinking` (Thinking), `final` (Final; the older `auto` also works), `live` (All) |
 | `answerCue` | `true` | Play the **result** sound when Claude finishes (`true`/`false`; `false` keeps only the start and end sounds) |
 | `voice` | `"auto"` | Voice: `auto` (detects the language of the reply) or a language code, for example `pl` |
 | `fallbackLanguage` | `"system"` | Language used when Auto cannot detect the text: `system` (the system language, if it has an installed voice) or a language code |
@@ -105,10 +105,13 @@ The `startup.json` file in the plugin folder sets how Echo works right after ins
 | `linkReading` | `"descriptive"` | How web links are read: `literal` (the address as written), `descriptive` (what it is and where, e.g. "repository echo by mironek", "video on YouTube") or `nameOnly` (just what it is, e.g. "repository echo"); IDs and codes are never read in the last two. Clickable links (http/https, Markdown links) start with "link to" when `announceLinks` is on, plain text like `www.example.com` never does |
 | `announceLinks` | `true` | Say "link to" before clickable links (`true`/`false`) |
 | `readingIndicator` | `"arrow"` | Marker of the section being read in the reply: `off`, `italic`, `lines` (a horizontal line above and below the section) or `arrow` ("▶" at the start of the section) |
-| `keyDictation` | `false` | Hold-to-talk key for dictation in the Claude app (Windows) |
-| `dictationKey` | `163` | Key code of that key (Windows virtual-key code; `163` = Right Ctrl) |
-| `dictationSendKey` | `161` | Key held when releasing the dictation key to send the message (`161` = Right Shift, `16` = either Shift) |
+| `keyDictation` | `true` | Hold-to-talk key for dictation in the Claude app (Windows) |
+| `dictationKey` | `106` | Key code of that key (Windows virtual-key code; `106` = Num *, `163` = Right Ctrl; codes as for `shortcutPrevKey`) |
+| `dictationSendKey` | `109` | Key held when releasing the dictation key to send the message (`109` = Num -, `161` = Right Shift, `16` = either Shift) |
 | `dictationScope` | `"claude"` | Where the dictation key works: `claude` (only when the Claude app is in front) or `global` (in any program; the Claude window must be on screen, it can be covered but not minimized) |
+| `keyShortcuts` | `true` | Keyboard shortcuts for reading (Windows): previous section, play/pause, next section, stop (when nothing is playing: play from the start) |
+| `shortcutPrevKey`, `shortcutToggleKey`, `shortcutNextKey`, `shortcutStopKey`, `shortcutMuteKey` | `549`, `524`, `551`, `557`, `558` | Keys of the shortcuts: Windows virtual-key code, plus `512` for the numpad key only or `256` for the separate key only (keys like Delete and Num Del share a code); `0` = no key. Defaults: Num 4, Num 5, Num 6, Num 0, Num Del with NumLock off |
+| `shortcutScope` | `"claude"` | Where the shortcuts work: `claude` (only when the Claude app is in front) or `global` (in any program) |
 | `englishPronunciation` | `true` | Read English words (code, file names, link names, English sentences, common English words) with English pronunciation in a Polish voice (`true`/`false`; Polish only for now) |
 | `visualizerColor` | `"orange"` | Visualizer color: `orange`, `white`, `blue`, `teal`, `green`, `lime`, `purple`, `pink`, `red`, `yellow` or your own `#hex` |
 | `defaultVoices` | Ryan, MC Speech | Voices downloaded on first run (keys from the Piper catalog) |
@@ -133,14 +136,15 @@ The bar above the message box:
 
 | Element | What it does |
 |---|---|
-| Section list (e.g. 3/12 and the start of the section, right before ❮ ❯) | Picks a section: while reading, Echo reads it right away; otherwise it only selects it (▶ starts there) |
-| Auto-read mode (after the section list) | The same list as in ⚙ → *Auto-read mode*: change the mode on the fly (Manual / Final / Thinking / Live) |
+| Section list (e.g. 3/12 and the start of the section, right after ❮ ▶ ❯) | Picks a section: while reading, Echo reads it right away; otherwise it only selects it (▶ starts there) |
+| Auto-read mode (after the section list) | The same list as in ⚙ → *Auto-read mode*: change the mode on the fly (Manual / Thinking / Final / All) |
 | 🔊 / 🔇 (after the auto-read mode) | Mute: 🔊 means Echo works as usual; click it and it turns into 🔇 - Echo stays silent on its own: it reads nothing automatically and plays no result sound, whatever the auto-read mode (the mode does not change). Muting while reading pauses at once. ▶ still reads |
 | ❮ and ❯ | Previous and next section; while reading, they read it right away. While reading they stop at the first and last section; when stopped, they wrap around (from the first ❮ goes to the last, from the last ❯ to the first) |
 | ▶ / ⏸ | Reads the current section from its start / pauses it |
 | ⏹ | Stops reading and goes back to the first section (dimmed when nothing is being read) |
+| Keyboard shortcuts (Windows) | With ⚙ → *Navigation keys* on, ❮, ▶/⏸, ❯ and ⏹ have keys too; the stop key pressed again starts reading; the mute key switches 🔊/🔇. By default the numpad with NumLock off (Num 4, Num 5, Num 6, Num 0, laid out like the buttons, and Num Del for mute); when the numpad types digits, it works as usual. *Change* assigns another key; a key that already has another Echo role (dictation, send, another shortcut) is taken from it, and that role stays without a key. *Key detection* chooses whether they work only in Claude or everywhere |
 | Status (right, before ⚙) | While reading, an animated speech visualizer (Wave, Bars or Dot - choose in ⚙ → Visualizer); otherwise grey text: paused, ready, installing a voice |
-| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface, Version and Check for updates; **Reading**: Voice, + Add voice, Speaker, Speed, Auto-read mode (Manual / Final / Thinking / Live, see "When Echo reads" below), Result sound, Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Other**: Sounds, Visualizer, Color |
+| ⚙ | Opens/closes the **Echo settings** pane next to the chat (it scrolls on its own, the bar stays in place): in groups - **General**: Interface, Version and Check for updates; **Reading**: Voice, + Add voice, Speaker, Speed, Auto-read mode (Manual / Thinking / Final / All, see "When Echo reads" below), Result sound, Reading marker, English pronunciation, Path reading, Link reading, Announce links, Memory and Clear all; **Dictation** (Windows); **Navigation** (Windows): Navigation keys, Previous section, Play/pause, Next section, Start/stop, Mute, Key detection; **Extras**: Sounds, Visualizer, Color |
 | Voice | **Auto** (detects the language of the reply) or a specific language and voice, for example "Polish: Bass"; the change applies immediately |
 | Speaker | Appears under Voice when the chosen model has several speakers (for example Semaine: Obadiah, Poppy…) |
 | + Add voice (under Voice) | Switches to the languages pane (the settings pane closes; reopen it with ⚙) |
@@ -158,7 +162,7 @@ A section is one paragraph, heading, list item (nested ones too) or table row - 
 
 | Mode | What happens |
 |---|---|
-| **Live** | Every message from Claude is read as soon as it appears. If another one arrives while reading, Echo reads it after the current one - in order, without skipping. A quiet sound separates the messages |
+| **All** | Every message from Claude is read as soon as it appears. If another one arrives while reading, Echo reads it after the current one - in order, without skipping. A quiet sound separates the messages |
 | **Final** | While Claude works, nothing is read on its own, but the sections are collected and you can play them with ▶. When Claude finishes, Echo starts reading from the **first section of the final answer** - the text written after the last tool use, that is the summary with the results (with no tools: from section 1). Earlier sections stay: go back to them with ❮. An interrupted answer (for example when you stop Claude) is not read on its own |
 | **Thinking** | Echo reads only what Claude writes **while working**: a message is read once a tool use follows it, so it is certain it is not the final answer. When Claude finishes, the final answer is not read: Echo plays the **result** sound (after finishing the message it is reading) and ▶ waits at the first section of the answer |
 | **Manual** | Echo never reads on its own. ▶ reads from the current section to the end of the queue - at any time when there are sections, also while Claude is working. When Claude finishes, the **result** sound plays and ▶ waits at the first section of the final answer |
@@ -186,8 +190,8 @@ Sounds mark the **start and end of reading**, not every section:
 
 - **start** (rising tones) - Echo starts reading after silence,
 - **end** (falling tones) - the queue is finished or reading was paused or stopped,
-- **between messages** (a single, quieter tone) - only in Live mode, when Echo moves on to Claude's next message,
-- **result** (three rising tones) - Claude finished the work: in Live and Final modes it plays instead of the start (or between-messages) sound right before the final answer; in Manual and Thinking modes it plays on its own (after the current reading) and ▶ waits at the answer. It does not play when you move between sections or when Claude was interrupted. Turn it off in ⚙ → **Result sound**: then the final answer starts with the usual start sound and reading ends with the end sound.
+- **between messages** (a single, quieter tone) - only in All mode, when Echo moves on to Claude's next message,
+- **result** (three rising tones) - Claude finished the work: in All and Final modes it plays instead of the start (or between-messages) sound right before the final answer; in Manual and Thinking modes it plays on its own (after the current reading) and ▶ waits at the answer. It does not play when you move between sections or when Claude was interrupted. Turn it off in ⚙ → **Result sound**: then the final answer starts with the usual start sound and reading ends with the end sound.
 
 In ⚙, the **Sounds** list lets you choose a set: **Soft** (default), **Bell** or **Drop** - you hear a sample when you pick one - or **Off** to read without sounds. The files `sounds/<set>/start.wav`, `end.wav`, `between.wav` and `answer.wav` are in the plugin's data folder; the server creates missing ones itself, and you can replace them with your own.
 

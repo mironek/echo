@@ -11,7 +11,7 @@ STARTUP_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 
 # Tryby czytania: Ręcznie (nic samo), Wynik (po zakończeniu pracy od ostatniej odpowiedzi), Myślenie (tylko
 # wiadomości w trakcie pracy, potwierdzone użyciem narzędzia), Na żywo (każda wiadomość od razu).
-READING_MODES = ("manual", "final", "thinking", "live")
+READING_MODES = ("manual", "thinking", "final", "live")
 
 BUILT_IN = {
     "uiLanguage": "en",
@@ -29,10 +29,17 @@ BUILT_IN = {
     "announceLinks": True,
     "englishPronunciation": True,
     "readingIndicator": "arrow",
-    "keyDictation": False,
-    "dictationKey": 163,
-    "dictationSendKey": 161,
+    "keyDictation": True,
+    "dictationKey": 106,
+    "dictationSendKey": 109,
     "dictationScope": "claude",
+    "keyShortcuts": True,
+    "shortcutScope": "claude",
+    "shortcutPrevKey": 549,
+    "shortcutToggleKey": 524,
+    "shortcutNextKey": 551,
+    "shortcutStopKey": 557,
+    "shortcutMuteKey": 558,
     "defaultVoices": ["en_US-ryan-medium", "pl_PL-mc_speech-medium"],
 }
 
@@ -78,11 +85,20 @@ def defaultConfig(systemLanguage):
         "announceLinks": bool(startup.get("announceLinks", True)),
         "englishPronunciation": bool(startup.get("englishPronunciation", True)),
         "readingIndicator": startup.get("readingIndicator", "arrow"),
-        # Dyktowanie z klawisza (Windows): włączenie, kod klawisza (163 = prawy Ctrl), kod klawisza wysyłania
-        # trzymanego przy puszczeniu (161 = prawy Shift).
-        "keyDictation": bool(startup.get("keyDictation", False)),
-        "dictationKey": int(startup.get("dictationKey", 163)),
-        "dictationSendKey": int(startup.get("dictationSendKey", 161)),
+        # Dyktowanie z klawisza (Windows): włączenie, kod klawisza (106 = Num *), kod klawisza wysyłania
+        # trzymanego przy puszczeniu (109 = Num -).
+        "keyDictation": bool(startup.get("keyDictation", True)),
+        "dictationKey": int(startup.get("dictationKey", 106)),
+        "dictationSendKey": int(startup.get("dictationSendKey", 109)),
         # Gdzie działa klawisz dyktowania: "claude" (tylko gdy Claude jest na wierzchu) albo "global" (wszędzie).
         "dictationScope": "global" if startup.get("dictationScope") == "global" else "claude",
+        # Skróty klawiszowe (Windows): 4 przypisane klawisze (sekcja wstecz/dalej, odtwórz/pauza, stop); zakres jak przy dyktowaniu.
+        "keyShortcuts": bool(startup.get("keyShortcuts", True)),
+        "shortcutScope": "global" if startup.get("shortcutScope") == "global" else "claude",
+        # Klawisze skrótów (kody z keycodes.py: vk + 0x200 = tylko numpad): Num 4, Num 5, Num 6, Num 0, wyciszenie Num Del.
+        "shortcutPrevKey": int(startup.get("shortcutPrevKey", 549)),
+        "shortcutToggleKey": int(startup.get("shortcutToggleKey", 524)),
+        "shortcutNextKey": int(startup.get("shortcutNextKey", 551)),
+        "shortcutStopKey": int(startup.get("shortcutStopKey", 557)),
+        "shortcutMuteKey": int(startup.get("shortcutMuteKey", 558)),
     }

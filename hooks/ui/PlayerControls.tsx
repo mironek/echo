@@ -1,4 +1,4 @@
-// Odtwarzacz na pasku: ⏹, ▶/⏸, ❮ ❯, lista sekcji (wyrównana do lewej, przy strzałkach), tryb autoczytania i głośnik (wyciszenie); tempo jest w ustawieniach.
+// Odtwarzacz na pasku: ⏹, ❮ ▶/⏸ ❯ (jak klawisze 0, 4 5 6 numpada), lista sekcji (wyrównana do lewej, przy strzałkach), tryb autoczytania i głośnik (wyciszenie); tempo jest w ustawieniach.
 // Nieaktywny przycisk jest rysowany bez tła i ramki (plain), z przygaszonym tekstem - w modach nie ma opacity
 // ani stanu disabled. Każdy przycisk stoi w polu o tej samej stałej szerokości, więc zmiana stanu niczego nie przesuwa.
 
@@ -8,6 +8,8 @@ import type { EchoStatus } from '../../types'
 import {
   NEXT_ICON,
   PAUSE_ICON,
+  PAUSE_ICON_PAD,
+  PAUSE_ICON_SIZE,
   PLAY_ICON,
   PREV_ICON,
   READING_MODES,
@@ -29,23 +31,31 @@ type IconButtonProps = {
   isEnabled: boolean
   onPress: () => void
   variant?: 'primary' | 'secondary'
+  // Rozmiar ikony, gdy znak ma być mniejszy (np. ⏸ z czcionki zapasowej); domyślnie rozmiar tekstu.
+  size?: 'caption' | 'footnote' | 'body' | 'heading'
+  // Odstęp za ikoną (zwykła czcionka): przesuwa w lewo znak, który w swoim polu stoi za bardzo w prawo.
+  padRight?: string
 }
 
 // Przycisk z jedną ikoną (⏹ ▶ ❮ ❯ ⚙ ?): wszystkie w tym samym polu o stałej szerokości. Tło przycisku dopasowuje się
 // do znaku (przycisk przyjmuje tylko tekst, bez pola o stałej szerokości), więc ikona jest w czcionce o stałej szerokości.
 // Aktywny ma tło (wariant), nieaktywny jest bez tła i przygaszony.
-export function IconButton(ui: ElementTable, { id, icon, isEnabled, onPress, variant = 'secondary' }: IconButtonProps) {
+export function IconButton(ui: ElementTable, { id, icon, isEnabled, onPress, variant = 'secondary', size, padRight }: IconButtonProps) {
   const { Box, Button, Text } = ui
   return (
     <Box key={id + '-slot'} {...styles.iconSlot}>
       {isEnabled ? (
         <Button key={id} variant={variant} onPress={onPress}>
-          <Text mono>{icon}</Text>
+          <Text mono size={size}>
+            {icon}
+            {padRight && <Text mono={false}>{padRight}</Text>}
+          </Text>
         </Button>
       ) : (
         <Button key={id} plain dimColor onPress={() => undefined}>
-          <Text mono {...styles.disabledText}>
+          <Text mono size={size} {...styles.disabledText}>
             {icon}
+            {padRight && <Text mono={false}>{padRight}</Text>}
           </Text>
         </Button>
       )}
@@ -54,9 +64,8 @@ export function IconButton(ui: ElementTable, { id, icon, isEnabled, onPress, var
 }
 
 // Lista sekcji tuż za ❮ ❯: numer i początek tekstu. Wybór w trakcie czytania od razu czyta wybraną sekcję,
-// inaczej tylko ją ustawia (bez odtwarzania). Bez sekcji: przygaszony licznik „0/0”. Naturalna szerokość listy:
-// stałe pole w znakach na desktopie (czcionka proporcjonalna) zostawiało dużą przerwę przed listą trybów,
-// a etykiety sekcji mają stałą liczbę znaków, więc pasek prawie nie skacze.
+// inaczej tylko ją ustawia (bez odtwarzania). Bez sekcji: przygaszony licznik „0/0”. Pole ma stałą szerokość
+// (SECTION_SLOT_WIDTH): lista rośnie z tekstem w czcionce proporcjonalnej, więc bez tego pasek skakał.
 function SectionSelect(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
   const { Box, Select, Text } = ui
   return (
@@ -65,7 +74,7 @@ function SectionSelect(ui: ElementTable, $: EngineInterface, s: EchoStatus) {
         <Text key="section" size="footnote" mono {...styles.disabledText}>
           {sectionCounter(0, 0)}
         </Text>
-      ) : (
+      ) : ( 
         <Select
           key="section"
           options={Array.from({ length: s.total }, (_, index) => ({ value: String(index), label: sectionLabel(s, index) }))}
@@ -82,7 +91,8 @@ function ReadingModeSelect(ui: ElementTable, $: EngineInterface, s: EchoStatus) 
   const { Box, Select, Text } = ui
   return (
     <Box key="bar-reading-mode-group" {...styles.labeledControl}>
-      <Text dimColor>{t('bar.readingMode')}</Text>
+      {/* Wąska twarda spacja za dwukropkiem: lista stała tuż przy etykiecie. */}
+      <Text dimColor>{`${t('bar.readingMode')}\u202F`}</Text>
       <Select
         key="bar-reading-mode"
         options={READING_MODES.map(mode => ({ value: mode, label: t(`mode.${mode}`) }))}
@@ -124,19 +134,22 @@ export function PlayerControls(ui: ElementTable, $: EngineInterface, s: EchoStat
         isEnabled: s.state !== 'idle',
         onPress: () => void control($, '/stop'),
       })}
-      {IconButton(ui, {
-        id: 'play',
-        icon: s.state === 'speaking' ? PAUSE_ICON : PLAY_ICON,
-        isEnabled: hasText,
-        onPress: () => void control($, '/play'),
-        variant: 'primary',
-      })}
+      {/* ❮ ▶ ❯ obok siebie, jak klawisze 4 5 6 numpada (0 = ⏹ po lewej). */}
       <Box key="nav-group" {...styles.buttonGroup}>
         {IconButton(ui, {
           id: 'prev',
           icon: PREV_ICON,
           isEnabled: hasText && (s.index > 0 || canWrap),
           onPress: () => void control($, '/prev'),
+        })}
+        {IconButton(ui, {
+          id: 'play',
+          icon: s.state === 'speaking' ? PAUSE_ICON : PLAY_ICON,
+          size: s.state === 'speaking' ? PAUSE_ICON_SIZE : undefined,
+          padRight: s.state === 'speaking' ? PAUSE_ICON_PAD : undefined,
+          isEnabled: hasText,
+          onPress: () => void control($, '/play'),
+          variant: 'primary',
         })}
         {IconButton(ui, {
           id: 'next',

@@ -58,7 +58,7 @@ def main():
 
 def startDictation(server):
     """Wstrzymuje czytanie, gdy aplikacja Claude nagrywa (dyktowanie słyszałoby głos Echo), i uruchamia
-    dyktowanie z klawisza (tylko Windows)."""
+    dyktowanie z klawisza i skróty numpada (tylko Windows)."""
     from echo_tts.config import loadConfig, logReading, saveConfig
     from echo_tts.microphone import DictationWatcher
 
@@ -73,6 +73,7 @@ def startDictation(server):
         return
 
     from echo_tts.keydictation import KeyDictation
+    from echo_tts.keyshortcuts import KeyShortcuts
 
     def saveKey(name, vk):
         # Zapisuje przypisany klawisz (dictationKey albo dictationSendKey) w config.json.
@@ -80,7 +81,19 @@ def startDictation(server):
         config[name] = vk
         saveConfig(config)
 
-    server.keyDictation = KeyDictation(lambda: watcher.isRecording, saveKey, logReading)
+    # Skróty numpada działają na tym samym haku klawiatury co dyktowanie z klawisza.
+    from echo_tts.api import applyConfig
+
+    def toggleMute():
+        # Skrót wyciszenia: to samo co głośnik na pasku (przy wyciszaniu w trakcie czytania pauza bez dźwięku).
+        isMuted = not loadConfig()["muted"]
+        logReading(f"USER     shortcut {'mute' if isMuted else 'unmute'}")
+        applyConfig(server.speaker, {"muted": isMuted})
+
+    server.keyShortcuts = KeyShortcuts(server.speaker, server.visibleSession, logReading, toggleMute)
+    server.keyShortcuts.applyConfig(loadConfig())
+    server.keyShortcuts.start()
+    server.keyDictation = KeyDictation(lambda: watcher.isRecording, saveKey, logReading, server.keyShortcuts)
     server.keyDictation.applyConfig(loadConfig())
     server.keyDictation.start()
 
